@@ -220,7 +220,7 @@
 
 <script type="module">
 import { bindWebGLContexts, createSceneRenderer, resizeSceneRenderer } from '../engine/webgl-lifecycle.js';
-import { announceSceneReady, onSceneExit, isParentCommand, createFrameScheduler, createResourceCache, exposePerformanceProbe } from '../engine/interaction.js';
+import { announceSceneReady, onSceneExit, isParentCommand, createFrameScheduler, createResourceCache, exposePerformanceProbe, boundedNumber } from '../engine/interaction.js';
 import * as THREE from 'three';
 import {
   INK_COL, holoTime, TIERS, toonMat, InkPipeline, FxStage,
@@ -888,7 +888,9 @@ function updateStatusUI(){
   }
 }
 
+let prizeGeneration = 0;
 function hidePrizeMascot(){
+  prizeGeneration++;
   if (prize.rec) prize.rec.mesh.visible = false;
   prize.active = false;
   prize.slotIdx = -1;
@@ -938,7 +940,9 @@ function startGrabSequence(slotIdx){
 }
 
 function triggerMidAirPop(slotIdx){
+  const generation = ++prizeGeneration;
   const opt = OPTIONS[slotIdx];
+  const stickerId = opt.slug;
   const T = TIERS[opt.tier];
   const c = capsules[slotIdx];
 
@@ -984,7 +988,7 @@ function triggerMidAirPop(slotIdx){
   prize.rec = toyCache.get(opt.slug) || null;
   if (!prize.rec){
     loadToy(opt.slug, opt.size).then(rec => {
-      if (prize.active && prize.slotIdx === slotIdx) prize.rec = rec;
+      if (generation === prizeGeneration && prize.active && prize.slotIdx === slotIdx && OPTIONS[slotIdx].slug === stickerId) prize.rec = rec;
     }).catch(() => {});
   }
 
@@ -1124,6 +1128,7 @@ soundBtn.addEventListener('click', () => {
 });
 
 function shuffleClawTray(){
+  prizeGeneration++;
   unlockAudio();
   if (prize.rec) prize.rec.mesh.visible = false;
   prize.active = false; prize.slotIdx = -1; prize.toyPop = 0;
@@ -1550,11 +1555,13 @@ updateStatusUI();
 window.addEventListener('message', e => {
   if (!isParentCommand(e)) return;
   if (e.data?.type === 'hp:shuffle') shuffleClawTray();
+  else if (e.data?.type === 'hp:select-slot') startGrabSequence(Math.round(boundedNumber(e.data.slot, 0, 0, OPTIONS.length - 1)));
 });
 scheduleFrame();
 
 // Lifecycle boundary: initialized controls and permanent navigation cleanup.
 onSceneExit(() => {
+  prizeGeneration++;
   contextLifecycle.dispose();
   scheduleFrame.dispose();
   removeEventListener('resize', resize);

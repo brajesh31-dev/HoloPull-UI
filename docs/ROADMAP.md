@@ -211,6 +211,17 @@ Engine recovery test corrections replaced the final-pass draw counter with actua
 - Add pure sizing and scheduler fixtures plus actual Chromium context loss/restoration for the six production scenes (seven contexts), repeated recovery, shader output on synthetic geometry, and forced unsupported-device fallback. Serve pinned Three.js locally and block unrelated requests. Verify existing component and source regressions too.
 - Preserve scene timing, art, palette, and motion presets on supported hardware; a very large viewport can render below its nominal DPR to bound resources. No public deployment or package publication. Phase E must not begin before exact-commit tests pass; physical-device, full motion and cross-browser validation are later phases.
 
+## Phase E — component functionality
+
+Status: implementation in progress; exact-commit verification required. Phase D's final acceptance commit e442345 passed all four workflows before this work began.
+
+- Keep all 14 existing components and their original artwork and choreography. Expand functionality where useful rather than inventing unrelated components.
+- Add Claw selectSlot(slot), a bounded public selection command using the existing grab sequence, and protect a new selection from a delayed sticker load belonging to an old reveal or shuffle.
+- Prevent Plunger's programmatic launch command from interrupting charging, flight, anticipation or breech reload. Gate native charge entry during the brief reload interval too. Preserve weak-shot rollback and the existing launch timing.
+- Expand real component tests to verify successful semantic events and replay for Star Pull, Toggle, Dropzone, Claw, Loader and Plunger, including synthetic local-file selection, invalid input normalization, duplicate launch suppression, and reset/reconnect. Test all 14 wrapper classes in isolated pairs using protocol doubles for the six WebGL scenes and real CSS controls.
+- No new catalog entries in this pass: the existing 14 controls provide the scoped feature set, and any later expansion must have a distinct use case and match the original art/motion. No public distribution or release changes.
+- Scope limitations: multiple-instance protocol tests do not establish simultaneous GPU load across all WebGL scenes; full normal-motion comparison, assistive technology, cross-browser and physical GPU budgets remain later gates. Do not advance to Phase F until required tests pass.
+
 ## Dependency policy
 
 Track GitHub Actions, the root npm manifest, tools/dependencies/package.json (Three.js), and the tools Python requirements. Dependabot configuration enables bounded daily update PRs, not automatic merges. Verify repository-level alert and security-update settings separately. Three.js is a browser runtime dependency even though the root manifest has no npm dependencies. Its import maps, audit manifest and version-drift checks must be synchronized for an upgrade. Test real rendering, not just syntax. Audit actual resolved dependency trees and browser/artwork tooling in isolated environments. Preserve exact pins and never expose secrets or weaken CI.

@@ -899,6 +899,7 @@ let flightU = 0;        // [0..1] along flightCurve
 let flightSpeed = 0;
 let stallPeakU = 0.48;
 let stallDir = 1;
+let breechReloadPending = false;
 let breechReloadT = 1;  // 0->1 spring drop-in when fresh ball reloads into breech!
 
 let cupBounce = 0, cupBounceVel = 0;
@@ -1046,6 +1047,7 @@ async function triggerPopInCup(tier, prePickedCfg = null){
   cupCap.g.rotation.set(0, 0, 0);
   styleSplitCapsule(cupCap, tier, { splitPids: true });
   phase = 'ready';
+  breechReloadPending = true;
 
   const T = TIERS[tier];
   popAnchor.getWorldPosition(_wp);
@@ -1093,6 +1095,7 @@ async function triggerPopInCup(tier, prePickedCfg = null){
     flightCap.g.position.copy(BREECH_C);
     flightCap.g.rotation.set(0, 0, 0);
     breechReloadT = 0;
+    breechReloadPending = false;
     PlungerSound.reload();
   }, 460));
 }
@@ -1186,7 +1189,7 @@ canvas.addEventListener('pointerdown', e => {
     bumpPill();
     return;
   }
-  if (phase !== 'ready') return;
+  if (phase !== 'ready' || breechReloadPending) return;
   draggingKnob = true; knobPointer = e.pointerId;
   phase = 'pulling';
   phaseT = 0;
@@ -1233,7 +1236,7 @@ canvas.addEventListener('lostpointercapture', releaseDrag);
 
 // Hold-to-Charge button & Space key
 function beginAutoCharge(e){
-  if (phase !== 'ready' || (e?.type === 'pointerdown' && (e.button !== 0 || !e.isPrimary))) return;
+  if (phase !== 'ready' || breechReloadPending || (e?.type === 'pointerdown' && (e.button !== 0 || !e.isPrimary))) return;
   PlungerSound.unlock();
   autoCharging = true;
   phase = 'pulling';
@@ -1257,7 +1260,7 @@ statusPill.addEventListener('pointerdown', beginAutoCharge);
 // Quick preset launch chips (animate a rapid realistic pull-back then release!)
 let scriptedTarget = null;
 function quickShot(targetPower){
-  if (phase !== 'ready') return;
+  if (phase !== 'ready' || breechReloadPending) return;
   PlungerSound.unlock();
   scriptedTarget = targetPower;
   phase = 'pulling';
@@ -1278,7 +1281,7 @@ function toggleSound(){
 soundBtn.addEventListener('click', toggleSound);
 
 canvas.addEventListener('keydown', e => {
-  if (['ArrowLeft','ArrowDown','ArrowRight','ArrowUp','Home','End'].includes(e.key) && (phase === 'ready' || phase === 'pulling') && !autoCharging && scriptedTarget === null) {
+  if (['ArrowLeft','ArrowDown','ArrowRight','ArrowUp','Home','End'].includes(e.key) && (phase === 'ready' || phase === 'pulling') && !breechReloadPending && !autoCharging && scriptedTarget === null) {
     e.preventDefault(); phase = 'pulling';
     setPullValue(e.key === 'Home' ? 0 : e.key === 'End' ? 1 : pull + (['ArrowRight','ArrowUp'].includes(e.key) ? .05 : -.05), {withAudio:false});
   } else if ((e.key === ' ' || e.key === 'Enter') && !e.repeat){ e.preventDefault(); if (phase === 'pulling' && !autoCharging && scriptedTarget === null) launchFromPull(); else beginAutoCharge(); }
@@ -1588,6 +1591,7 @@ window.__getCupScreen = () => {
 };
 window.__state = () => ({
   ready: window.__ready,
+  breechReloadPending,
   phase,
   pull: Number(pull.toFixed(2)),
   tier: currentTier,
@@ -1600,7 +1604,7 @@ window.__state = () => ({
 
 window.addEventListener('message', e => {
   if (!isParentCommand(e)) return;
-  if (e.data?.type === 'hp:launch'){
+  if (e.data?.type === 'hp:launch' && phase === 'ready' && !breechReloadPending){
     const pwr = normalizePower(e.data.power);
     launchFromPull(pwr);
   }

@@ -16,7 +16,7 @@
 
 import { normalizeMechanicalValue } from './engine/mechanical-model.js';
 import { normalizeTheme, normalizeLevel } from './engine/control-utils.js';
-import { normalizeStars, normalizePower, normalizeWake } from './engine/interaction.js';
+import { normalizeStars, normalizePower, normalizeWake, boundedNumber } from './engine/interaction.js';
 
 let defaultBaseUrl = new URL('.', import.meta.url).href;
 
@@ -416,6 +416,11 @@ export class HoloPullClawElement extends HoloPullElement {
   /** Shuffle the 5 claw tray capsules with fresh random stickers */
   shuffle() {
     return this._command({ type: 'hp:shuffle' });
+  }
+
+  /** Select a zero-based tray slot using the same interaction as its button. */
+  selectSlot(slot = 0) {
+    return this._command({ type: 'hp:select-slot', slot: Math.round(boundedNumber(slot, 0, 0, 4)) }, 8000);
   }
 }
 
