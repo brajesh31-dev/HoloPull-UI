@@ -233,7 +233,16 @@ Phase E's scoped component functionality gate is complete. The Claw stale-reveal
 
 ## Phase F — motion and artwork
 
-Status: implementation in progress; exact-commit verification required. Phase E engineering commit passed all four workflows; its documentation-only acceptance has independent verification.
+Status: accepted on engineering commit [250d86a](https://github.com/brajesh31-dev/HoloPull-UI/commit/250d86acc7f6c5d99d0c2c5a66bba65c300fc013ec21c6689f2a25ff019ea08d). All four exact-commit workflows passed.
+
+| Gate | Evidence |
+| --- | --- |
+| [Source regression](https://github.com/brajesh31-dev/HoloPull-UI/actions/runs/49179528472) | 31/31 unit tests, five rarity palettes matched, source/build and dependency audits passed; 135 tracked assets validated (50 WebP, 78 WAV, 2 PNG, 5 SVG), synthetic artwork smoke test passed. |
+| [Component verification](https://github.com/brajesh31-dev/HoloPull-UI/actions/runs/49179528429) | All three jobs passed: protocol, real reduced-motion and real normal-motion. All 14 components passed in both real modes. The motion job recorded six successful live preference/idle pose checks and 28 initial/completed PNG frame hashes at 420x660. Existing component completion, replay and lifecycle assertions remained enabled. |
+| [Engine lifecycle](https://github.com/brajesh31-dev/HoloPull-UI/actions/runs/49179528516) | Engine lifecycle regression and scene recovery passed. |
+| [Static Pages build](https://github.com/brajesh31-dev/HoloPull-UI/actions/runs/49179528499) | Build passed; public deployment intentionally skipped. |
+
+The Phase E-to-F comparison contains 11 changed source/test/documentation files, no changed media. Audio-trigger call-site comparison for Toggle, Dropzone, Claw, Loader and Plunger found 77 matching call sites; Star Pull's audio-related source lines were unchanged. This is source-level timing preservation evidence, not a measured audible synchronization test. The 28 captured frames are automated evidence of rendered capture and successful interactions; their hashes alone do not prove pixel-level visual fidelity. No manual visual or auditory certification was performed. The scoped automated Phase F gate is complete; wider cross-browser, physical-device and accessibility checks remain in subsequent phases. Some essential animations and holographic shader motion persist in reduced-motion mode. No publication or artwork replacement occurred. This documentation-only acceptance has its own CI. Phase G has not begun.
 
 - Preserve existing normal-motion choreography, shader palette, artwork files and audio samples. Compare all five duplicated Star Pull/shared rarity palettes in the source audit.
 - Apply live reduced-motion preferences to Star Pull, Dropzone and Claw instead of capturing startup values. Suppress selected decorative camera/idle/prize motion in these scenes and Loader/Plunger. Keep necessary mechanical action and completion events.
