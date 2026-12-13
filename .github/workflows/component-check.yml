@@ -17,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [protocol, real]
+        mode: [protocol, real, motion]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -31,7 +31,7 @@ jobs:
           "$RUNNER_TEMP/hp-browser/bin/python" -m pip install -r tools/requirements-browser.txt
           "$RUNNER_TEMP/hp-browser/bin/python" -m playwright install --with-deps chromium
       - name: Install pinned Three.js for local-only real scene tests
-        if: matrix.mode == 'real'
+        if: matrix.mode != 'protocol'
         run: |
           mkdir -p "$RUNNER_TEMP/hp-three"
           cp tools/dependencies/package.json "$RUNNER_TEMP/hp-three/"
@@ -42,7 +42,9 @@ jobs:
           MODE: ${{ matrix.mode }}
         run: |
           export HP_THREE_DIR="$RUNNER_TEMP/hp-three/node_modules/three"
-          if [ "$MODE" = real ]; then
+          if [ "$MODE" = motion ]; then
+            "$RUNNER_TEMP/hp-browser/bin/python" tests/component_browser.py --real --motion
+          elif [ "$MODE" = real ]; then
             "$RUNNER_TEMP/hp-browser/bin/python" tests/component_browser.py --real
           else
             "$RUNNER_TEMP/hp-browser/bin/python" tests/component_browser.py

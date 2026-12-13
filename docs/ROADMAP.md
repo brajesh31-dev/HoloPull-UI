@@ -231,6 +231,16 @@ Phase E's scoped component functionality gate is complete. The Claw stale-reveal
 - No new catalog entries in this pass: the existing 14 controls provide the scoped feature set, and any later expansion must have a distinct use case and match the original art/motion. No public distribution or release changes.
 - Scope limitations: multiple-instance protocol tests do not establish simultaneous GPU load across all WebGL scenes; full normal-motion comparison, assistive technology, cross-browser and physical GPU budgets remain later gates. Do not advance to Phase F until required tests pass.
 
+## Phase F — motion and artwork
+
+Status: implementation in progress; exact-commit verification required. Phase E engineering commit passed all four workflows; its documentation-only acceptance has independent verification.
+
+- Preserve existing normal-motion choreography, shader palette, artwork files and audio samples. Compare all five duplicated Star Pull/shared rarity palettes in the source audit.
+- Apply live reduced-motion preferences to Star Pull, Dropzone and Claw instead of capturing startup values. Suppress selected decorative camera/idle/prize motion in these scenes and Loader/Plunger. Keep necessary mechanical action and completion events.
+- Own Loader and Plunger status-pill timers, cancel on scene exit, and avoid stale callbacks.
+- Add a normal-motion real Chromium matrix job for all 14 components, retaining both existing test jobs. Sample actual root pose across a live media preference change in six WebGL scenes, and capture initial/completed rendered PNG evidence for every component. Frame hashes and dimensions are logged; no artwork or screenshots are uploaded.
+- Existing asset decode, catalog parity, audio container validation, engine recovery and replay tests remain required. Automated capture evidence does not establish human-reviewed pixel fidelity, audio perception or physical-device coverage. No release or distribution changes.
+
 ## Dependency policy
 
 Track GitHub Actions, the root npm manifest, tools/dependencies/package.json (Three.js), and the tools Python requirements. Dependabot configuration enables bounded daily update PRs, not automatic merges. Verify repository-level alert and security-update settings separately. Three.js is a browser runtime dependency even though the root manifest has no npm dependencies. Its import maps, audit manifest and version-drift checks must be synchronized for an upgrade. Test real rendering, not just syntax. Audit actual resolved dependency trees and browser/artwork tooling in isolated environments. Preserve exact pins and never expose secrets or weaken CI.

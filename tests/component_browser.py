@@ -2,6 +2,8 @@
 No screenshots, artifacts, or external network requests are produced by the tests.
 """
 import functools
+import hashlib
+import struct
 import http.server
 import json
 import os
@@ -41,6 +43,7 @@ server = http.server.ThreadingHTTPServer(
 threading.Thread(target=server.serve_forever, daemon=True).start()
 BASE = f"http://127.0.0.1:{server.server_port}"
 REAL = "--real" in sys.argv
+MOTION = "--motion" in sys.argv
 MECHANICAL = ["piston-slider","turbine-dial","gear-stepper","vault-lock","signal-lever","capsule-carousel"]
 CSS = {"orbit-dial", "prism-meter", *MECHANICAL}
 THREE = Path(os.environ["HP_THREE_DIR"]).resolve() if REAL else None
@@ -77,13 +80,22 @@ setTimeout(()=>announceSceneReady(slug),120);
             return
     route.abort()
 
+def capture_frame(page, slug, state):
+    # Capture rendered browser pixels in memory, without uploading any artwork.
+    png = page.screenshot(timeout=30000)
+    assert png[:8] == b"\x89PNG\r\n\x1a\n"
+    width,height = struct.unpack(">II",png[16:24])
+    assert width > 0 and height > 0 and len(png) > 1000
+    print("Motion frame:",slug,state,f"{width}x{height}",hashlib.sha256(png).hexdigest(),flush=True)
+
 def run_component(browser, tag, meta):
     slug = meta["slug"]
     method, args, expected = COMMANDS[slug]
     context = browser.new_context(viewport={"width": 420, "height": 660},
-                                  reduced_motion="reduce")
+                                  reduced_motion="no-preference" if MOTION else "reduce")
     context.route("**/*", route_requests)
     page = context.new_page()
+    if MOTION: page.add_init_script('window.__hpMeasure=true')
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     try:
@@ -107,6 +119,26 @@ def run_component(browser, tag, meta):
         page.evaluate("async()=>{await el.whenReady({timeout:30000});}")
         assert page.evaluate("el.ready && el.getAttribute('aria-busy')==='false'")
         frame = page.frame_locator("iframe")
+        if MOTION:
+            if slug not in CSS:
+                scene = page.frames[-1]
+                scene.wait_for_function("typeof window.__hpMotion==='function'")
+                if slug == "star-pull":
+                    scene.wait_for_function("window.__ready > 0", timeout=30000)
+                scene.wait_for_function("!__hpMotion().reduced")
+                normal = scene.evaluate("__hpMotion()")
+                scene.wait_for_function("v=>Math.abs(__hpMotion().yaw-v.yaw)+Math.abs(__hpMotion().pitch-v.pitch)>0.0001", arg=normal)
+                page.emulate_media(reduced_motion="reduce")
+                scene.wait_for_function("__hpMotion().reduced")
+                page.wait_for_timeout(600)
+                reduced = scene.evaluate("__hpMotion()")
+                page.wait_for_timeout(300)
+                settled = scene.evaluate("__hpMotion()")
+                assert abs(reduced["yaw"]-settled["yaw"])+abs(reduced["pitch"]-settled["pitch"]) < 0.002, (slug,reduced,settled)
+                page.emulate_media(reduced_motion="no-preference")
+                scene.wait_for_function("!__hpMotion().reduced")
+                print("Live motion preference and idle pose passed:",slug,flush=True)
+            capture_frame(page, slug, "initial")
         if slug in MECHANICAL:
             assert page.evaluate("({method,args})=>el[method](...args)", {"method":method,"args":args}) is True
             page.wait_for_function("events.length===1")
@@ -129,7 +161,8 @@ def run_component(browser, tag, meta):
                 control.focus();control.press("ArrowLeft")
                 page.wait_for_function("events.length===2")
                 assert page.evaluate("el.lastDetail.value") == expected["value"]-1
-            assert frame.locator(".machine").evaluate("(el)=>getComputedStyle(el.querySelector('.piece')).transitionDuration") == "0s"
+            duration = frame.locator(".machine").evaluate("(el)=>getComputedStyle(el.querySelector('.piece')).transitionDuration")
+            assert (duration != "0s") if MOTION else (duration == "0s")
         elif slug in CSS:
             assert page.evaluate("el." + method + "(99)") is True
             frame.locator("#level").evaluate("node=>new Promise(resolve=>{const until=()=>node.value==='99'?resolve():setTimeout(until,10);until()})")
@@ -236,6 +269,8 @@ def run_component(browser, tag, meta):
                 assert page.evaluate("el.lastDetail.stars>=1 && el.lastDetail.stars<=5")
             page.wait_for_timeout(200)
             assert page.evaluate("events.length===nativeEvents.length")
+        if MOTION:
+            capture_frame(page, slug, "completed")
         # Check failure, rejection, retry and disconnect for the protocol doubles and CSS controls.
         if not REAL or slug in CSS:
             state = page.evaluate("""()=>{

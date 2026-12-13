@@ -123,6 +123,21 @@ try {
   assert.ok(marker,'Engine sticker catalog not found');
   const embedded=[...marker[1].matchAll(/\{\s*id:\s*['"]([a-z0-9-]+)['"]\s*,\s*tier:\s*([1-5])\s*,/g)].map(m=>[m[1],Number(m[2])]);
   assert.deepEqual(embedded,catalog.map(x=>[x.id,x.tier]),'Embedded sticker ID/tier drift');
+  const starSource=readFileSync(join(root,'star-pull/index.html'),'utf8');
+  const fields=['tag','cap','capShade','tagBg','main','core','fx','smoke'];
+  function tierPalette(source){
+    const literal=source.match(/(?:export )?const TIERS\s*=\s*\[([\s\S]*?)\n\];/);
+    assert.ok(literal,'Tier palette not found');
+    const entries=[...literal[1].matchAll(/\{([^{}]+)\}/g)];
+    assert.equal(entries.length,5);
+    return entries.map(entry=>fields.map(key=>{
+      const m=entry[1].match(new RegExp("(?:^|[,\\s])"+key+"\\s*:\\s*(\\[[^\\]]*\\]|'[^']*')"));
+      assert.ok(m,'Missing palette field '+key);
+      return m[1].replace(/\s*,\s*/g,',');
+    }));
+  }
+  assert.deepEqual(tierPalette(starSource),tierPalette(engine),'Star Pull tier palette drift');
+  console.log('Five shared and Star Pull rarity palettes match.');
   for(const x of pkg.files){
     assert.ok(tracked.has(x)||files.some(p=>p.startsWith(x.endsWith('/')?x:x+'/')),'Missing package entry '+x);
     assert.ok(!/^(?:tests|tools|\.github)(?:\/|$)/.test(x),'Development files in package allowlist');
