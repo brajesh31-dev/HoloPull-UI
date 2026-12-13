@@ -313,6 +313,13 @@ export class HoloPullElement extends HTMLElement {
     if (!meta || !data || data.component !== meta.slug) return;
     const expectedOrigin = new URL(this._iframe.src, document.baseURI).origin;
     if (expectedOrigin === 'null' || e.origin !== expectedOrigin) return;
+    if (data.type === 'hp:error') {
+      if (!this._connected || this._state !== 'loading' || data.session !== String(this._session) ||
+          data.reason !== 'webgl-unavailable') return;
+      this._clearReadyTimer();
+      this._setState('error', 'webgl-unavailable');
+      return;
+    }
     if (data.type === 'hp:ready') {
       if (!this._connected || this._state !== 'loading' || typeof data.session !== 'string' || data.session !== String(this._session)) return;
       this._clearReadyTimer();

@@ -276,7 +276,7 @@
 
 <script type="module">
 import { classifyLocalFile, acceptableDimensions, validateLocalGlb } from '../engine/media-safety.js';
-import { bindWebGLContexts } from '../engine/webgl-lifecycle.js';
+import { bindWebGLContexts, createSceneRenderer, resizeSceneRenderer } from '../engine/webgl-lifecycle.js';
 import { announceSceneReady, onSceneExit, isParentCommand, createFrameScheduler, createResourceCache, collectModelResources, disposeModelResources, exposePerformanceProbe } from '../engine/interaction.js';
 import * as THREE from 'three';
 import {
@@ -313,7 +313,7 @@ const hintText    = document.getElementById('hintText');
 const demoCards   = [...document.querySelectorAll('.drag-file[data-demo]')];
 
 /* ---------------- Renderer, Scenes & 2-Weight Exact-Distance Ink Engine ---------------- */
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'high-performance' });
+const renderer = createSceneRenderer(THREE, { canvas, antialias: false, alpha: true, powerPreference: 'high-performance' }, 'dropzone');
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.autoClear = false;
 
@@ -415,9 +415,7 @@ const glassFrontMat = new THREE.ShaderMaterial({
 
 function resize(){
   const w = innerWidth, h = innerHeight;
-  const dpr = Math.min(devicePixelRatio, isTouchDevice ? 1.5 : 2);
-  renderer.setPixelRatio(dpr);
-  renderer.setSize(w, h, false);
+  const dpr = resizeSceneRenderer(renderer, w, h, Math.min(devicePixelRatio, isTouchDevice ? 1.5 : 2));
   const aspect = w / h;
   camera.aspect = aspect;
   // Offset lookAt left & gently lower lookAt.y so the 3D chamber floats with generous breathing room above the bottom HUD!
@@ -1432,7 +1430,7 @@ let fpsSmooth = 60;
 
 const scheduleFrame = createFrameScheduler(frame);
 const contextLifecycle = bindWebGLContexts([canvas], scheduleFrame, {
-  onRestore: () => { ink._needsFullClear = true; }
+  onRestore: () => { ink.invalidate(); }
 });
 const isCanvasActive = watchCanvasActive(canvas, () => scheduleFrame());
 function frame(now){
@@ -1705,6 +1703,7 @@ scheduleFrame();
 onSceneExit(() => {
   contextLifecycle.dispose();
   scheduleFrame.dispose();
+  removeEventListener('resize', resize);
   toyCache.dispose();
   cleanupCustomMedia();
   curItem = null;
@@ -1713,7 +1712,7 @@ onSceneExit(() => {
   ink.dispose();
   renderer.dispose();
 });
-exposePerformanceProbe(scheduleFrame, [renderer]);
+exposePerformanceProbe(scheduleFrame, [renderer], window, contextLifecycle);
 announceSceneReady('dropzone');
 </script>
 <script src="../site/detail.js"></script></body>

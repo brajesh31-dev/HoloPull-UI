@@ -1,6 +1,7 @@
 // holopull-engine.js — Shared HoloPull 3D Colorfigures Toon Engine, WebGL2 MRT Ink Pipeline, Anime VFX & Toy Sprite Loader
 import * as THREE from 'three';
 import { liveAudioOutput } from './audio-control.js';
+import { rendererDimensionLimit } from './webgl-lifecycle.js';
 import { isParentCommand, normalizeWake, postSceneEvent, createResourceCache, onSceneExit, captureRendererState } from './interaction.js';
 
 export const INK = '#3d2470';
@@ -459,7 +460,7 @@ export class InkPipeline {
     const rawMax = opts.maxDimPx || 1680;
     const rawSil = opts.silSigma ?? 1.85;
     this.ss = isGridMode ? Math.min(rawSS, 1.35) : rawSS;
-    this.maxDimPx = Math.min(isGridMode ? Math.min(rawMax, 960) : rawMax, renderer.capabilities?.maxTextureSize || rawMax);
+    this.maxDimPx = Math.min(isGridMode ? Math.min(rawMax, 960) : rawMax, rendererDimensionLimit(renderer));
     this.silSigma = isGridMode ? Math.min(rawSil, 1.55) : rawSil;
     this.partSigma = isGridMode ? Math.min(opts.partSigma ?? 1.25, 1.22) : (opts.partSigma ?? 1.25);
     this.sharpInner = !!opts.sharpInner;
@@ -554,6 +555,10 @@ export class InkPipeline {
     this.resolveMat.uniforms.uRes.value.set(this.w, this.h);
     this.resolveMat.uniforms.uSS.value = ss;
     this.resolveMat.uniforms.uInnerTap.value = (this.innerW * 0.5 * ss + 0.52 > 1.48) ? 2 : 1;
+    this.invalidate();
+  }
+  /** Reset dirty-region history after a resize or restored context. */
+  invalidate(){
     this._prevSc = null;
     this._needsFullClear = true;
   }

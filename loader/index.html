@@ -89,7 +89,7 @@
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}
 </script>
 <script type="module">
-import { bindWebGLContexts } from '../engine/webgl-lifecycle.js';
+import { bindWebGLContexts, createSceneRenderer, resizeSceneRenderer } from '../engine/webgl-lifecycle.js';
 import { announceSceneReady, onSceneExit, isParentCommand, createFrameScheduler, createResourceCache, exposePerformanceProbe } from '../engine/interaction.js';
 import * as THREE from 'three';
 import {
@@ -115,7 +115,7 @@ const isTouchDevice = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent)
   || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
   || (matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) <= 1200);
 
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'high-performance' });
+const renderer = createSceneRenderer(THREE, { canvas, antialias: false, alpha: true, powerPreference: 'high-performance' }, 'loader');
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.autoClear = false;
 
@@ -322,9 +322,7 @@ function makeRailFillMat(partId){
 
 function resize(){
   const w = innerWidth, h = innerHeight;
-  const dpr = Math.min(devicePixelRatio, isTouchDevice ? 1.5 : 2);
-  renderer.setPixelRatio(dpr);
-  renderer.setSize(w, h, false);
+  const dpr = resizeSceneRenderer(renderer, w, h, Math.min(devicePixelRatio, isTouchDevice ? 1.5 : 2));
   camera.aspect = w / h;
   const aspect = w / h;
   const widthFactor = aspect < 0.68 ? 19.2 : 20.6;
@@ -1162,7 +1160,7 @@ let fpsSmooth = 60;
 
 const scheduleFrame = createFrameScheduler(frame);
 const contextLifecycle = bindWebGLContexts([canvas], scheduleFrame, {
-  onRestore: () => { ink._needsFullClear = true; }
+  onRestore: () => { ink.invalidate(); }
 });
 const isCanvasActive = watchCanvasActive(canvas, () => scheduleFrame());
 function frame(now){
@@ -1523,6 +1521,7 @@ scheduleFrame();
 onSceneExit(() => {
   contextLifecycle.dispose();
   scheduleFrame.dispose();
+  removeEventListener('resize', resize);
   toyCache.dispose();
   clearPopTimers();
   isCanvasActive.dispose();
@@ -1530,7 +1529,7 @@ onSceneExit(() => {
   ink.dispose();
   renderer.dispose();
 });
-exposePerformanceProbe(scheduleFrame, [renderer]);
+exposePerformanceProbe(scheduleFrame, [renderer], window, contextLifecycle);
 announceSceneReady('loader');
 </script>
 <script src="../site/detail.js"></script></body>

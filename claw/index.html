@@ -219,7 +219,7 @@
 </div>
 
 <script type="module">
-import { bindWebGLContexts } from '../engine/webgl-lifecycle.js';
+import { bindWebGLContexts, createSceneRenderer, resizeSceneRenderer } from '../engine/webgl-lifecycle.js';
 import { announceSceneReady, onSceneExit, isParentCommand, createFrameScheduler, createResourceCache, exposePerformanceProbe } from '../engine/interaction.js';
 import * as THREE from 'three';
 import {
@@ -258,7 +258,7 @@ const shuffleBtn  = document.getElementById('shuffleBtn');
 const slotBtnEls  = [...document.querySelectorAll('#slotBtns .btn[data-slot]')];
 
 /* ---------------- Renderer, Scenes & 2-Weight Exact-Distance Ink Engine ---------------- */
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'high-performance' });
+const renderer = createSceneRenderer(THREE, { canvas, antialias: false, alpha: true, powerPreference: 'high-performance' }, 'claw');
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.autoClear = false;
 
@@ -343,9 +343,7 @@ const frontGlassMat    = makeGlassPaneMat({ tint: '#d4f1ff', baseAlpha: 0.028, r
 
 function resize(){
   const w = innerWidth, h = innerHeight;
-  const dpr = Math.min(devicePixelRatio, isTouchDevice ? 1.5 : 2);
-  renderer.setPixelRatio(dpr);
-  renderer.setSize(w, h, false);
+  const dpr = resizeSceneRenderer(renderer, w, h, Math.min(devicePixelRatio, isTouchDevice ? 1.5 : 2));
   const aspect = w / h;
   camera.aspect = aspect;
   // Balanced elevated 3/4 isometric-toy camera framing cleanly between top trigger pill & bottom HUD (generous whitespace!)
@@ -1194,7 +1192,7 @@ const _wp = new THREE.Vector3();
 
 const scheduleFrame = createFrameScheduler(frame);
 const contextLifecycle = bindWebGLContexts([canvas], scheduleFrame, {
-  onRestore: () => { ink._needsFullClear = true; }
+  onRestore: () => { ink.invalidate(); }
 });
 const isCanvasActive = watchCanvasActive(canvas, () => scheduleFrame());
 function frame(now){
@@ -1559,13 +1557,14 @@ scheduleFrame();
 onSceneExit(() => {
   contextLifecycle.dispose();
   scheduleFrame.dispose();
+  removeEventListener('resize', resize);
   toyCache.dispose();
   isCanvasActive.dispose();
   fx.dispose();
   ink.dispose();
   renderer.dispose();
 });
-exposePerformanceProbe(scheduleFrame, [renderer]);
+exposePerformanceProbe(scheduleFrame, [renderer], window, contextLifecycle);
 announceSceneReady('claw');
 </script>
 <script src="../site/detail.js"></script></body>

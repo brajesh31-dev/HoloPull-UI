@@ -192,6 +192,16 @@ Phase C's scoped implementation and regression gates are complete. Full visual c
 - B13: preserve existing randomized rarity; removed ignored file-tier computation. File format still controls preview classification, not reward rarity.
 - Runtime changes are limited to these identified defects. No publication guards or licenses changed. Unit and real Chromium regression checks must pass; full GPU/browser visual comparison and other findings stay assigned to their previously defined later phases.
 
+## Phase D — shared WebGL engine
+
+Status: implementation committed only after source review; exact-commit CI acceptance pending.
+
+- Bound drawing buffers to the existing preferred DPR, 4096-pixel maximum dimension, 8,388,608-pixel area and device texture/renderbuffer/viewport limits. Avoid unchanged drawing-buffer reallocations. Both ink implementations retain their existing supersampling settings and honor hardware dimension limits.
+- Consume scheduler callbacks once, expose opt-in pause/context/size diagnostics, remove resize listeners on permanent scene exit, and explicitly invalidate shared dirty-region history on context restoration. Preserve the existing full-clear Star Pull pipeline.
+- Fail visibly when WebGL2 floating-point render targets or required MRT attachments are unavailable. The existing authenticated iframe origin/session checks guard a new explicit initialization-error message; standalone scenes show an alert. No new success event or publication path.
+- Add pure sizing and scheduler fixtures plus actual Chromium context loss/restoration for the six production scenes (seven contexts), repeated recovery, shader output on synthetic geometry, and forced unsupported-device fallback. Serve pinned Three.js locally and block unrelated requests. Verify existing component and source regressions too.
+- Preserve scene timing, art, palette, and motion presets on supported hardware; a very large viewport can render below its nominal DPR to bound resources. No public deployment or package publication. Phase E must not begin before exact-commit tests pass; physical-device, full motion and cross-browser validation are later phases.
+
 ## Dependency policy
 
 Track GitHub Actions, the root npm manifest, tools/dependencies/package.json (Three.js), and the tools Python requirements. Dependabot configuration enables bounded daily update PRs, not automatic merges. Verify repository-level alert and security-update settings separately. Three.js is a browser runtime dependency even though the root manifest has no npm dependencies. Its import maps, audit manifest and version-drift checks must be synchronized for an upgrade. Test real rendering, not just syntax. Audit actual resolved dependency trees and browser/artwork tooling in isolated environments. Preserve exact pins and never expose secrets or weaken CI.

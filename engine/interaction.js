@@ -60,11 +60,12 @@ export function createFrameScheduler(callback, request = fn => requestAnimationF
     pending = request(time => {
       if (token !== generation || disposed || paused) return;
       pending = null;
+      generation++; // A delivered callback is consumed even if a duplicate arrives.
       callbacks++;
       callback(time);
     });
   };
-  schedule.snapshot = () => ({callbacks, pending: pending !== null, disposed});
+  schedule.snapshot = () => ({callbacks, pending: pending !== null, disposed, paused});
   schedule.pause = () => {
     if (disposed || paused) return;
     paused = true;
@@ -157,11 +158,15 @@ export function disposeModelResources(resources, {keepGeometry = false} = {}){
 }
 
 /** Opt-in browser-test diagnostics; no metrics are sent over the network. */
-export function exposePerformanceProbe(schedule, renderers, sceneWindow = window){
+export function exposePerformanceProbe(schedule, renderers, sceneWindow = window, lifecycle = null){
   if (sceneWindow.__hpMeasure !== true) return;
   sceneWindow.__hpReadMetrics = () => ({
     scheduler: schedule.snapshot(),
+    context: lifecycle?.snapshot() ?? null,
     renderers: renderers.map(renderer => ({
+      canvasId: renderer.domElement.id,
+      width: renderer.domElement.width,
+      height: renderer.domElement.height,
       geometries: renderer.info.memory.geometries,
       textures: renderer.info.memory.textures,
       programs: renderer.info.programs?.length ?? null,

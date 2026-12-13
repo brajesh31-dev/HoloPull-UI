@@ -88,7 +88,7 @@
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}
 </script>
 <script type="module">
-import { bindWebGLContexts } from '../engine/webgl-lifecycle.js';
+import { bindWebGLContexts, createSceneRenderer, resizeSceneRenderer } from '../engine/webgl-lifecycle.js';
 import { announceSceneReady, onSceneExit, isParentCommand, normalizePower, createFrameScheduler, createResourceCache, exposePerformanceProbe } from '../engine/interaction.js';
 import * as THREE from 'three';
 import {
@@ -114,7 +114,7 @@ const isTouchDevice = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent)
   || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
   || (matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) <= 1200);
 
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'high-performance' });
+const renderer = createSceneRenderer(THREE, { canvas, antialias: false, alpha: true, powerPreference: 'high-performance' }, 'plunger');
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.autoClear = false;
 
@@ -268,9 +268,7 @@ const tubeFrontMat = new THREE.ShaderMaterial({
 
 function resize(){
   const w = innerWidth, h = innerHeight;
-  const dpr = Math.min(devicePixelRatio, isTouchDevice ? 1.5 : 2);
-  renderer.setPixelRatio(dpr);
-  renderer.setSize(w, h, false);
+  const dpr = resizeSceneRenderer(renderer, w, h, Math.min(devicePixelRatio, isTouchDevice ? 1.5 : 2));
   const aspect = w / h;
   camera.aspect = aspect;
   // Tight, balanced framing for the launcher + straight-leg perfect-circle glass tube + mid-air pop reveal + pulled knob!
@@ -1309,7 +1307,7 @@ let fpsSmooth = 60;
 
 const scheduleFrame = createFrameScheduler(frame);
 const contextLifecycle = bindWebGLContexts([canvas], scheduleFrame, {
-  onRestore: () => { ink._needsFullClear = true; }
+  onRestore: () => { ink.invalidate(); }
 });
 const isCanvasActive = watchCanvasActive(canvas, () => scheduleFrame());
 function frame(now){
@@ -1613,6 +1611,7 @@ scheduleFrame();
 onSceneExit(() => {
   contextLifecycle.dispose();
   scheduleFrame.dispose();
+  removeEventListener('resize', resize);
   toyCache.dispose();
   clearTimers();
   isCanvasActive.dispose();
@@ -1620,7 +1619,7 @@ onSceneExit(() => {
   ink.dispose();
   renderer.dispose();
 });
-exposePerformanceProbe(scheduleFrame, [renderer]);
+exposePerformanceProbe(scheduleFrame, [renderer], window, contextLifecycle);
 announceSceneReady('plunger');
 </script>
 <script src="../site/detail.js"></script></body>

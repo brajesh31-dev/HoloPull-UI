@@ -133,7 +133,7 @@
 }}
 </script>
 <script type="module">
-import { bindWebGLContexts } from '../engine/webgl-lifecycle.js';
+import { bindWebGLContexts, createSceneRenderer, resizeSceneRenderer, rendererDimensionLimit } from '../engine/webgl-lifecycle.js';
 import { announceSceneReady, onSceneExit, isParentCommand, normalizeStars, normalizeWake, createFrameScheduler, createResourceCache, exposePerformanceProbe, captureRendererState, createLatestTimer } from '../engine/interaction.js';
 import * as THREE from 'three';
 import { STICKER_CATALOG, loadHoloSticker, emitComponentEvent, holoTime as stickerHoloTime } from '../engine/holopull-engine.js';
@@ -1130,7 +1130,7 @@ class InkPipeline {
     this.renderer = renderer;
     this.disposed = false;
     this.ss = opts.ss || 2.0;
-    this.maxDimPx = opts.maxDimPx || 1920;
+    this.maxDimPx = Math.min(opts.maxDimPx || 1920, rendererDimensionLimit(renderer));
     this.useMbo = !!opts.useMbo;
     this.silSigma1 = opts.silSigma ?? 1.50;
     this.intSigma1 = opts.intSigma ?? 1.25;
@@ -1298,6 +1298,7 @@ class InkPipeline {
 
   resize(cssW, cssH){
     if (this.disposed) return;
+    if (!Number.isFinite(cssW) || !Number.isFinite(cssH)) throw new RangeError('InkPipeline dimensions must be finite');
     if (this._sized && this.cssW === Math.max(1, cssW) && this.cssH === Math.max(1, cssH)) return;
     this._sized = true;
     this.cssW = Math.max(1, cssW);
@@ -1331,7 +1332,7 @@ class InkPipeline {
     let u0 = 1, v0 = 1, u1 = 0, v1 = 0;
     for (let i = 0; i < 8; i++){
       _scPt.set(i & 1 ? mx.x : mn.x, i & 2 ? mx.y : mn.y, i & 4 ? mx.z : mn.z).project(camera);
-      if (_scPt.z > 1.0 || _scPt.z < -1.0) return null;
+      if (!Number.isFinite(_scPt.x) || !Number.isFinite(_scPt.y) || !Number.isFinite(_scPt.z) || _scPt.z > 1.0 || _scPt.z < -1.0) return null;
       const u = _scPt.x * 0.5 + 0.5, v = _scPt.y * 0.5 + 0.5;
       if (u < u0) u0 = u; if (u > u1) u1 = u;
       if (v < v0) v0 = v; if (v > v1) v1 = v;
@@ -1485,8 +1486,7 @@ class InkPipeline {
 
 /* ---------------- main overlay three setup ---------------- */
 const canvas = $('gl');
-const renderer = new THREE.WebGLRenderer({canvas, antialias:false, alpha:true, powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const renderer = createSceneRenderer(THREE, {canvas, antialias:false, alpha:true, powerPreference:'high-performance'}, 'star-pull', 4);
 renderer.setClearColor(0x000000, 0);
 renderer.autoClear = false;
 
@@ -1516,7 +1516,7 @@ const heroInk = new InkPipeline(renderer, {
 
 function resize(){
   const w = innerWidth, h = innerHeight;
-  renderer.setSize(w, h, false);
+  resizeSceneRenderer(renderer, w, h, Math.min(devicePixelRatio, 2));
   camera.aspect = w / h;
   camBase.z = Math.max(7, 3.1 / (2 * Math.tan(THREE.MathUtils.degToRad(17.5)) * camera.aspect));
   camera.updateProjectionMatrix();
@@ -1586,8 +1586,7 @@ function styleCapsule(t){
 
 /* ---------------- the 3D capsule machine (inside the app, so it blurs with the UI) ---------------- */
 const mc = $('mc');
-const mRenderer = new THREE.WebGLRenderer({canvas: mc, antialias:false, alpha:true, powerPreference:'high-performance'});
-mRenderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const mRenderer = createSceneRenderer(THREE, {canvas: mc, antialias:false, alpha:true, powerPreference:'high-performance'}, 'star-pull', 4);
 mRenderer.setClearColor(0x000000, 0);
 mRenderer.autoClear = false;
 
@@ -1620,9 +1619,7 @@ let domeMat = null;
 function mResize(){
   const w = mc.clientWidth, h = mc.clientHeight;
   if (!w || !h) return;
-  const dpr = Math.min(devicePixelRatio, 2);
-  mRenderer.setPixelRatio(dpr);
-  mRenderer.setSize(w, h, false);
+  const dpr = resizeSceneRenderer(mRenderer, w, h, Math.min(devicePixelRatio, 2));
   mCam.aspect = w / h;
   mCam.updateProjectionMatrix();
   machineInk.resize(w, h);
@@ -3504,7 +3501,7 @@ function renderMain(){
 
 const scheduleFrame = createFrameScheduler(frame);
 const contextLifecycle = bindWebGLContexts([canvas, mc], scheduleFrame, {
-  onRestore: () => { heroInk._needsFullClear = true; machineInk._needsFullClear = true; }
+  onRestore: () => { /* Both Star Pull pipelines clear their targets on every pass. */ }
 });
 let _spVis = true, _spActive = !document.hidden, _spHotUntil = performance.now() + 2600, _spLastR = 0, _spCoolT = 0;
 function _markSpHot(ms = 5500){
@@ -3781,6 +3778,8 @@ onSceneExit(() => {
   collectionBumpTimer.clear(); revealHintTimer.clear(); collectionUpdateTimer.clear();
   contextLifecycle.dispose();
   scheduleFrame.dispose();
+  removeEventListener('resize', resize);
+  removeEventListener('resize', mResize);
   toyResources.dispose();
   for (const id of Object.keys(toyObjs)) delete toyObjs[id];
   _spActive = false;
@@ -3792,7 +3791,7 @@ onSceneExit(() => {
   renderer.dispose();
   mRenderer.dispose();
 });
-exposePerformanceProbe(scheduleFrame, [renderer, mRenderer]);
+exposePerformanceProbe(scheduleFrame, [renderer, mRenderer], window, contextLifecycle);
 announceSceneReady('star-pull');
 </script>
 <script src="../site/detail.js"></script></body>
