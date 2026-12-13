@@ -174,7 +174,16 @@ Phase B's audit deliverables (inventory, architecture/semantic review, prioritiz
 
 ## Phase C — defect resolution and code quality
 
-Status: implementation in progress; exact-commit verification required.
+Status: accepted on engineering commit [114ad44](https://github.com/brajesh31-dev/HoloPull-UI/commit/114ad44988e4927a027c5d6451946b75ade4b13ba9683aeae4a36aa4aa8b6556). All four exact-commit workflows passed.
+
+| Gate | Evidence |
+| --- | --- |
+| [Source regression](https://github.com/brajesh31-dev/HoloPull-UI/actions/runs/49176184232) | 28/28 unit tests, including stale timer rejection and renderer-state restoration; source checks, staging and 135 asset validations passed. Audited dependency graphs reported no known vulnerabilities. |
+| [Component verification](https://github.com/brajesh31-dev/HoloPull-UI/actions/runs/49176184228) | Both protocol and real Chromium jobs passed; all 14 real components initialized and exercised according to their test contracts. Star Pull's deliberately aborted sticker request recovered, then successfully retried and emitted its success event. |
+| [Engine lifecycle](https://github.com/brajesh31-dev/HoloPull-UI/actions/runs/49176184218) | Synthetic WebGL context lifecycle passed. The shared renderer method also passed targeted normal and exceptional state-restoration fixtures. |
+| [Static Pages build](https://github.com/brajesh31-dev/HoloPull-UI/actions/runs/49176184246) | Build passed; public deployment intentionally skipped. |
+
+Phase C's scoped implementation and regression gates are complete. Full visual comparison, real-scene GPU recovery, broader browser coverage, accessibility and package verification remain separate roadmap gates. This acceptance entry is documentation-only, with its own CI. Phase D has not begun.
 
 - B05: reusable generation-scoped latest-timer owner; Toggle cancels outdated pill and capsule-close callbacks on new input and exit; Star Pull owns hint and collection timers and clears them on exit.
 - B14: both shared and Star Pull multipass renderers restore incoming clear color/alpha, global scissor rectangle/test, target face/mip and autoClear in finally, including render exceptions. Renderer-state unit fixture added.
