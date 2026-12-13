@@ -76,6 +76,16 @@ Status: in progress. Reviewed snapshot [8d2d822](https://github.com/brajesh31-de
 
 High denotes engineering priority, not a confirmed CVSS vulnerability. Findings distinguish observed source behavior from risks requiring reproduction. No runtime fixes have been made in Phase B. Further detailed scene/shader review, remaining file-level semantic review and actual reproductions are needed before closing Phase B. Once the audit is accepted, Phase C handles confirmed defects; later phases own deeper engine, security, motion, compatibility and packaging work. Do not advance solely because the current baseline is green.
 
+### Detailed review and audit follow-up
+
+Additional source review traced InkPipeline's MRT, edge detection, blur, resolve, scissor and disposal paths; the sticker material/cache ownership; FxStage lifecycle; Toggle generation guards and delayed work; and Dropzone's preview, reveal and reset boundaries.
+
+- B14 / medium — renderer state isolation: InkPipeline.render changes clear color and scissor state and restores the render target and autoClear, but not the incoming clear color/alpha or scissor rectangle/test setting. Reproduce with a renderer state fixture, including exceptions; preserve caller state without changing the render choreography.
+- B15 / medium — audit observability: add strict UTF-8, tracked file-mode and portable path classification to the existing repository audit. Add actual Node import diagnostics in a separate process. Add read-only image decoding, SVG XML and WAV container checks to the existing artwork CI job.
+- B12 documentation count corrected in both architecture and engine guides. The 14 registered controls comprise six WebGL scenes and eight CSS controls.
+
+These checks require fresh exact-commit CI. This pass does not establish complete shader correctness, every interaction path or visual/audio quality; keep Phase B open until remaining audit evidence is verified. No runtime animation or asset changes were made.
+
 ## Dependency policy
 
 Track GitHub Actions, the root npm manifest, tools/dependencies/package.json (Three.js), and the tools Python requirements. Dependabot configuration enables bounded daily update PRs, not automatic merges. Verify repository-level alert and security-update settings separately. Three.js is a browser runtime dependency even though the root manifest has no npm dependencies. Its import maps, audit manifest and version-drift checks must be synchronized for an upgrade. Test real rendering, not just syntax. Audit actual resolved dependency trees and browser/artwork tooling in isolated environments. Preserve exact pins and never expose secrets or weaken CI.

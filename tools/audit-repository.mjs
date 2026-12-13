@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, lstatSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, extname, join, relative, resolve, sep } from 'node:path';
@@ -8,6 +8,21 @@ import { dirname, extname, join, relative, resolve, sep } from 'node:path';
 const root = resolve(import.meta.dirname, '..');
 const files = execFileSync('git', ['ls-files', '-z'], {cwd:root, encoding:'utf8'}).split('\0').filter(Boolean).sort();
 const tracked = new Set(files);
+const portablePaths = new Map();
+const textExtensions = new Set(['.js','.mjs','.html','.css','.json','.md','.py','.txt','.svg','.yml']);
+const binaryExtensions = new Set(['.png','.webp','.wav']);
+const specialFiles = new Set(['.editorconfig','.gitattributes','.gitignore','.nojekyll','LICENSE']);
+const formats = {};
+const decoder = new TextDecoder('utf-8', {fatal:true});
+for (const file of files) {
+  for (const part of file.split('/').map((_,i,parts)=>parts.slice(0,i+1).join('/'))) {
+    const key = part.normalize('NFC').toLowerCase();
+    assert.ok(!portablePaths.has(key) || portablePaths.get(key) === part, 'Nonportable path collision: '+part);
+    portablePaths.set(key,part);
+  }
+}
+const index = execFileSync('git',['ls-files','--stage','-z'],{cwd:root,encoding:'utf8'}).split('\0').filter(Boolean);
+for (const entry of index) assert.match(entry,/^100(?:644|755) [0-9a-f]+ 0\t/,'Unexpected tracked index entry: '+entry);
 const json = p => JSON.parse(readFileSync(join(root,p),'utf8'));
 const registry = json('registry.json');
 const pkg = json('package.json');
@@ -40,6 +55,13 @@ try {
     if(!digestGroups.has(hash))digestGroups.set(hash,[]);
     digestGroups.get(hash).push(file);
     const ext=extname(file);
+    assert.ok(textExtensions.has(ext)||binaryExtensions.has(ext)||specialFiles.has(file),'Unclassified tracked file: '+file);
+    const label = ext || file;
+    formats[label]=(formats[label]||0)+1;
+    if (!binaryExtensions.has(ext)) {
+      const text=decoder.decode(data);
+      assert.ok(!text.includes('\0'),'NUL in tracked text: '+file);
+    }
     if(ext==='.json') JSON.parse(data.toString('utf8'));
     if(ext==='.js'||ext==='.mjs'){
       checkSyntax(full,file);js++;
@@ -78,6 +100,11 @@ try {
   }
   assert.deepEqual([...versions],['0.170.0'],'Three.js import-map version drift');
   assert.equal(json('tools/dependencies/package.json').dependencies.three,[...versions][0]);
+  // Diagnostic only: the existing public entry is browser-oriented. Record actual
+  // Node import behavior without pretending a known compatibility gap has passed.
+  const ssr = spawnSync(process.execPath,['--input-type=module','-e',"await import('./holopull.js')"],{cwd:root,encoding:'utf8',timeout:10000});
+  assert.ifError(ssr.error);
+  const nodeImport = {status:ssr.status,diagnostic:ssr.status===0?'import succeeded':String(ssr.stderr).split('\n').find(line=>/ReferenceError:|TypeError:|Error:/.test(line))||'import failed'};
   // The wrapper only registers in a browser. Stub the base class to compare
   // the pure metadata without loading or executing the embedded scenes.
   globalThis.HTMLElement=class {};
@@ -101,6 +128,6 @@ try {
     assert.ok(!/^(?:tests|tools|\.github)(?:\/|$)/.test(x),'Development files in package allowlist');
   }
   const duplicates=[...digestGroups.values()].filter(g=>g.length>1);
-  console.log(JSON.stringify({trackedFiles:files.length,jsSyntax:js,html,inlineSyntax:inline,localReferences:refs,componentCount:slugs.size,stickerCount:catalog.length,duplicateGroups:duplicates,externalOrigins:[...external].sort(),threeVersions:[...versions]},null,2));
+  console.log(JSON.stringify({trackedFiles:files.length,classifiedFormats:formats,nodeImport,jsSyntax:js,html,inlineSyntax:inline,localReferences:refs,componentCount:slugs.size,stickerCount:catalog.length,duplicateGroups:duplicates,externalOrigins:[...external].sort(),threeVersions:[...versions]},null,2));
   console.log('Repository audit passed (static scope; not runtime certification).');
 }finally{rmSync(temp,{recursive:true,force:true});}

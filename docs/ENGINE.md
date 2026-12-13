@@ -1,6 +1,6 @@
 # Engine architecture and lifecycle
 
-HoloPull's browser wrapper delegates six WebGL2 scenes to isolated iframe documents; two CSS controls do not require WebGL. Five 3D scenes use the shared Three.js ink pipeline, effects stage and texture cache. Star Pull has its own rendering implementation and two canvases. The lifecycle bridge is deliberately separate from the artwork and shader implementations.
+HoloPull's browser wrapper delegates six WebGL2 scenes to isolated iframe documents; eight CSS controls do not require WebGL. Five 3D scenes use the shared Three.js ink pipeline, effects stage and texture cache. Star Pull has its own rendering implementation and two canvases. The lifecycle bridge is deliberately separate from the artwork and shader implementations.
 
 ## Frame scheduling and GPU recovery
 
