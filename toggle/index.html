@@ -435,6 +435,10 @@ onSceneExit(() => {
   renderer.dispose();
 });
 exposePerformanceProbe(scheduleFrame, [renderer], window, contextLifecycle);
+// Opt-in visual QA: sample actual rendered root orientation, not a mock animation.
+if (window.__hpMeasure === true) window.__hpMotion = () => ({
+  reduced: reduce.matches, yaw: root.rotation.y, pitch: root.rotation.x
+});
 announceSceneReady('toggle');
 </script>
 <script src="../site/detail.js"></script></body>

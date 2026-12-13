@@ -90,7 +90,7 @@
 </script>
 <script type="module">
 import { bindWebGLContexts, createSceneRenderer, resizeSceneRenderer } from '../engine/webgl-lifecycle.js';
-import { announceSceneReady, onSceneExit, isParentCommand, createFrameScheduler, createResourceCache, exposePerformanceProbe } from '../engine/interaction.js';
+import { announceSceneReady, onSceneExit, isParentCommand, createFrameScheduler, createResourceCache, exposePerformanceProbe, createLatestTimer } from '../engine/interaction.js';
 import * as THREE from 'three';
 import {
   INK_COL, LIGHT, holoTime, TIERS, toonMat, InkPipeline, roundedBox, starShape,
@@ -800,11 +800,12 @@ function progressToTrainPos(p){
   return seg + 1 + (1 - rest) * 0.015 * Math.sin(rest * Math.PI);
 }
 
+const pillTimer = createLatestTimer();
 function bumpPill(){
   statusPill.classList.remove('bump');
   void statusPill.offsetWidth;
   statusPill.classList.add('bump');
-  setTimeout(() => statusPill.classList.remove('bump'), 280);
+  pillTimer.schedule(() => statusPill.classList.remove('bump'), 280);
 }
 
 function updateUI(){
@@ -1163,12 +1164,13 @@ const contextLifecycle = bindWebGLContexts([canvas], scheduleFrame, {
   onRestore: () => { ink.invalidate(); }
 });
 const isCanvasActive = watchCanvasActive(canvas, () => scheduleFrame());
+const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
 function frame(now){
   if (!isCanvasActive()) return;
   const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
   last = now;
   if (dt > 0.001) fpsSmooth += (1 / dt - fpsSmooth) * 0.1;
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reducedMotion = motionPreference.matches;
   tClock += dt;
   phaseT += dt;
   holoTime.value += dt;
@@ -1428,7 +1430,8 @@ function frame(now){
       const easeRamp = ramp * ramp * (3 - 2 * ramp);
       const tgtSpin = isHov ? 2.10 : (1.05 * easeRamp);
       b.spinVel = (b.spinVel ?? 0) + (tgtSpin - (b.spinVel ?? 0)) * Math.min(1, dt * 8.5);
-      b.spinAngle += dt * b.spinVel;
+      if (reducedMotion) b.spinVel = 0;
+      else b.spinAngle += dt * b.spinVel;
     }
     b.toyRec.setAngle(b.spinAngle);
     const s = Math.max(0.01, b.toyPop) * (1 + b.inspectBounce * 0.22 + (hoveredBallIdx === i ? 0.08 : 0));
@@ -1437,7 +1440,7 @@ function frame(now){
     b.toyRec.mesh.position.set(_wp.x, _wp.y + (b.toyCfg?.yOff || 0.44) * s + 0.12 + waveBob + b.inspectBounce * 0.26, _wp.z + 0.36);
   }
 
-  if (phase === 'popped' && !window.__freeze && Math.random() < dt * 6){
+  if (phase === 'popped' && !window.__freeze && !reducedMotion && Math.random() < dt * 6){
     const rx = SLOT_X[0] - 0.3 + Math.random() * (SLOT_X[4] - SLOT_X[0] + 0.6);
     fx.burst(fx.kira, 1, { origin: [rx, RAIL_BALL_Y + 0.3 + Math.random() * 1.1, 0.8], speed: 0.9, colors: TIERS[5].fx, up: 0.8, life: 0.85, size: 0.66, ringR: 0 });
   }
@@ -1519,6 +1522,7 @@ scheduleFrame();
 
 // Lifecycle boundary: initialized controls and permanent navigation cleanup.
 onSceneExit(() => {
+  pillTimer.clear();
   contextLifecycle.dispose();
   scheduleFrame.dispose();
   removeEventListener('resize', resize);
@@ -1530,6 +1534,10 @@ onSceneExit(() => {
   renderer.dispose();
 });
 exposePerformanceProbe(scheduleFrame, [renderer], window, contextLifecycle);
+// Opt-in visual QA: sample actual rendered root orientation, not a mock animation.
+if (window.__hpMeasure === true) window.__hpMotion = () => ({
+  reduced: motionPreference.matches, yaw: root.rotation.y, pitch: root.rotation.x
+});
 announceSceneReady('loader');
 </script>
 <script src="../site/detail.js"></script></body>

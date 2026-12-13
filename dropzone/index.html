@@ -292,7 +292,7 @@ const isTouchDevice = (
   || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
   || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) <= 1200)
 );
-const prefersReducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
 
 // Audio unlock starts the sample requests on the first gesture.
 
@@ -1445,11 +1445,12 @@ function frame(now){
   drainOneGpuUpload();
 
   const baseYaw = 0.26;
-  const breathYaw = (window.__freeze || prefersReducedMotion) ? 0 : Math.sin(tClock * 0.72) * 0.10;
-  const ptrYaw = (window.__freeze || prefersReducedMotion) ? 0 : ptrNdcX * 0.065;
+  const breathYaw = (window.__freeze || motionPreference.matches) ? 0 : Math.sin(tClock * 0.72) * 0.10;
+  const ptrYaw = (window.__freeze || motionPreference.matches) ? 0 : ptrNdcX * 0.065;
   const yaw = typeof window.__pivotOverride === 'number' ? window.__pivotOverride : (baseYaw + breathYaw + ptrYaw);
-  const bobY = (window.__freeze || prefersReducedMotion) ? 0 : Math.sin(tClock * 1.55) * 0.04;
+  const bobY = (window.__freeze || motionPreference.matches) ? 0 : Math.sin(tClock * 1.55) * 0.04;
 
+  if (motionPreference.matches) shake = 0;
   shake *= Math.exp(-13 * dt);
   const shX = (Math.random() - 0.5) * shake * 0.22;
   const shY = (Math.random() - 0.5) * shake * 0.22;
@@ -1576,7 +1577,7 @@ function frame(now){
   } else if (phase === 'revealed'){
     tgtLid = -1.36;
     tgtCapOpen = 1.0;
-    const floatBob = window.__freeze ? 0 : Math.sin(tClock * 2.4) * 0.05;
+    const floatBob = (window.__freeze || motionPreference.matches) ? 0 : Math.sin(tClock * 2.4) * 0.05;
     cap.g.visible = true;
     cap.g.position.x += (0 - cap.g.position.x) * Math.min(1, rawDt * 12);
     cap.g.position.y += (CH_Y1 + 0.05 + floatBob - cap.g.position.y) * Math.min(1, rawDt * 9);
@@ -1595,7 +1596,8 @@ function frame(now){
       const easeRamp = ramp * ramp * (3 - 2 * ramp);
       const tgtSpin = prizeHovered ? 2.2 : (1.08 * easeRamp);
       spinVel += (tgtSpin - spinVel) * Math.min(1, dt * 8.5);
-      spinAngle += dt * spinVel;
+      if (motionPreference.matches) spinVel = 0;
+      else spinAngle += dt * spinVel;
     }
   }
 
@@ -1625,13 +1627,13 @@ function frame(now){
   if (phase === 'revealed' && curItem){
     cap.botPivot.getWorldPosition(_wp);
     const s = Math.max(0.01, prizePop) * (1 + prizeBounce * 0.22 + (prizeHovered ? 0.07 : 0));
-    const waveBob = window.__freeze ? 0 : Math.sin(tClock * 3.0) * 0.05;
+    const waveBob = (window.__freeze || motionPreference.matches) ? 0 : Math.sin(tClock * 3.0) * 0.05;
     const py = _wp.y + 0.72 * s + 0.18 + waveBob + prizeBounce * 0.26;
 
     if (standeeMesh.visible){
       standeeMesh.position.set(_wp.x, py, _wp.z + 0.55);
       standeeMesh.scale.set(s, s, 1);
-      standeeMesh.rotation.set(0, Math.sin(spinAngle * 0.85) * 0.34, Math.sin(tClock * 2.2) * 0.04);
+      standeeMesh.rotation.set(0, Math.sin(spinAngle * 0.85) * 0.34, motionPreference.matches ? 0 : Math.sin(tClock * 2.2) * 0.04);
     } else if (customGlbGroup.visible){
       customGlbGroup.position.set(0, CH_Y1 + 0.88 + waveBob + prizeBounce * 0.26, 0);
       customGlbGroup.scale.setScalar(s);
@@ -1643,7 +1645,7 @@ function frame(now){
       activeRec.mesh.position.set(_wp.x, py, _wp.z + 0.55);
     }
 
-    if (!window.__freeze && Math.random() < dt * 3.6){
+    if (!window.__freeze && !motionPreference.matches && Math.random() < dt * 3.6){
       const T = TIERS[curItem.tier];
       fx.burst(fx.kira, 1, { origin: [_wp.x + (Math.random() - 0.5) * 1.4, py + (Math.random() - 0.4) * 1.0, _wp.z + 0.75], speed: 0.9, colors: T.fx, up: 0.8, life: 0.85, size: 0.65, ringR: 0 });
     }
@@ -1713,6 +1715,10 @@ onSceneExit(() => {
   renderer.dispose();
 });
 exposePerformanceProbe(scheduleFrame, [renderer], window, contextLifecycle);
+// Opt-in visual QA: sample actual rendered root orientation, not a mock animation.
+if (window.__hpMeasure === true) window.__hpMotion = () => ({
+  reduced: motionPreference.matches, yaw: root.rotation.y, pitch: root.rotation.x
+});
 announceSceneReady('dropzone');
 </script>
 <script src="../site/detail.js"></script></body>
