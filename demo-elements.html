@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>HoloPull · Web Components Playground</title>
+<meta name="description" content="Try fourteen HoloPull Web Components, inspect native events, test readiness and customize frame themes.">
+<meta property="og:title" content="HoloPull · Web Components Playground">
+<meta property="og:description" content="Try fourteen HoloPull Web Components, inspect native events, test readiness and customize frame themes.">
+<meta property="og:site_name" content="HoloPull">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://brajesh31-dev.github.io/HoloPull-UI/assets/grid-preview.png">
+<meta property="og:image:alt" content="HoloPull development showcase gallery preview">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="HoloPull · Web Components Playground">
+<meta name="twitter:description" content="Try fourteen HoloPull Web Components, inspect native events, test readiness and customize frame themes.">
+<meta name="twitter:image" content="https://brajesh31-dev.github.io/HoloPull-UI/assets/grid-preview.png">
+<meta name="twitter:image:alt" content="HoloPull development showcase gallery preview">
+<link rel="icon" type="image/svg+xml" href="./assets/brand/icon.svg">
+<link rel="canonical" href="https://brajesh31-dev.github.io/HoloPull-UI/demo-elements.html">
+<meta property="og:url" content="https://brajesh31-dev.github.io/HoloPull-UI/demo-elements.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<script type="module" src="./holopull.js"></script>
+<style>
+  :root{
+    --ink:#3d2470; --bg:#faf7ff; --cream:#fff8ee; --butter:#ffe27a;
+    --pink:#ff9bc8; --mint:#a8f0cf; --sky:#99d6ff; --lilac:#d3b8ff; --coral:#ff8fa3;
+    --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{
+    margin:0; min-height:100%;
+    background:var(--bg);
+    background-image:radial-gradient(rgba(61,36,112,.085) 1.5px, transparent 1.5px);
+    background-size:22px 22px;
+    font-family:Fredoka,system-ui,sans-serif;
+    color:var(--ink);
+  }
+
+  /* Airy Sticky Topbar */
+  .topbar{
+    position:sticky; top:0; z-index:30;
+    padding:16px 32px;
+    background:rgba(250,247,255,.92);
+    backdrop-filter:blur(12px);
+    -webkit-backdrop-filter:blur(12px);
+    border-bottom:2.5px solid rgba(61,36,112,.12);
+  }
+  .topbar-inner{
+    max-width:1440px; margin:0 auto;
+    display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap;
+  }
+  .brand{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  .logo-badge{
+    display:inline-flex; align-items:center; gap:7px;
+    padding:8px 16px; border-radius:999px;
+    background:var(--butter); border:2.5px solid var(--ink);
+    box-shadow:0 3.5px 0 var(--ink);
+    font-weight:700; font-size:14.5px; letter-spacing:.04em;
+    text-decoration:none; color:var(--ink);
+  }
+  .title-sub{ font-weight:600; font-size:14.5px; color:rgba(61,36,112,.72); }
+  .nav-pills{
+    display:inline-flex; align-items:center; gap:8px;
+    padding:6px; border-radius:999px;
+    background:var(--cream); border:2.5px solid var(--ink);
+    box-shadow:0 4px 0 var(--ink);
+    max-width:100%; overflow-x:auto; scrollbar-width:none;
+  }
+  .nav-pills::-webkit-scrollbar{ display:none; }
+  .nav-link{
+    text-decoration:none; font:inherit; font-weight:700; font-size:13.5px;
+    color:var(--ink); padding:8px 16px; border-radius:999px;
+    border:2px solid transparent; transition:background .15s, border-color .15s;
+    display:inline-flex; align-items:center; gap:7px; white-space:nowrap;
+  }
+  .nav-link:hover{ background:#ffffff; }
+  .nav-link.on{ background:var(--mint); border-color:var(--ink); }
+
+  .wrap{ max-width:1440px; margin:0 auto; padding:30px 32px 68px; }
+
+  /* Hero Quickstart + Live Event Console Row */
+  .hero-row{
+    display:grid;
+    grid-template-columns:minmax(0, 1.05fr) minmax(0, .95fr);
+    gap:28px;
+    margin-bottom:30px;
+  }
+  .panel{
+    background:var(--cream);
+    border:2.8px solid var(--ink);
+    border-radius:26px;
+    box-shadow:0 7px 0 var(--ink);
+    padding:22px 24px;
+    display:flex; flex-direction:column; gap:14px;
+  }
+  .panel-head{
+    display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+  }
+  .panel-title{
+    font-weight:700; font-size:16.5px; display:flex; align-items:center; gap:10px;
+  }
+  .pill{
+    display:inline-flex; align-items:center; gap:5px;
+    padding:4px 12px; border-radius:999px;
+    border:2px solid var(--ink);
+    font-weight:700; font-size:12.5px;
+    background:var(--sky);
+  }
+  .pill.mint{ background:var(--mint); }
+  .pill.pink{ background:var(--pink); }
+  .pill.butter{ background:var(--butter); }
+  .pill.lilac{ background:var(--lilac); }
+
+  .code-box{
+    margin:0;
+    padding:16px 18px;
+    background:#26174a;
+    color:#f7f2ff;
+    border:2.4px solid var(--ink);
+    border-radius:16px;
+    font-family:var(--mono);
+    font-size:12.5px;
+    line-height:1.65;
+    overflow-x:auto;
+    white-space:pre;
+  }
+  .code-box .tok-tag{ color:#ff9bc8; }
+  .code-box .tok-attr{ color:#ffe27a; }
+  .code-box .tok-str{ color:#a8f0cf; }
+  .code-box .tok-cm{ color:#b4a2dc; }
+
+  .btn{
+    appearance:none; font:inherit; font-weight:700; font-size:13px;
+    color:var(--ink); background:#ffffff;
+    border:2.2px solid var(--ink); border-radius:999px;
+    padding:7px 15px; cursor:pointer;
+    box-shadow:0 3px 0 var(--ink);
+    display:inline-flex; align-items:center; gap:6px;
+    transition:transform .1s, box-shadow .1s, background .15s;
+  }
+  .btn:hover{ background:var(--butter); transform:translateY(-1px); box-shadow:0 4px 0 var(--ink); }
+  .btn:active{ transform:translateY(1px); box-shadow:0 .5px 0 var(--ink); }
+  .btn.accent{ background:var(--mint); }
+
+  /* Live Event Log */
+  .event-log{
+    flex:1 1 auto;
+    min-height:142px;
+    max-height:186px;
+    overflow-y:auto;
+    background:#ffffff;
+    border:2.4px solid var(--ink);
+    border-radius:16px;
+    padding:12px 14px;
+    font-family:var(--mono);
+    font-size:12px;
+    display:flex; flex-direction:column; gap:8px;
+  }
+  .ev-empty{
+    color:#543c7a;
+    font-family:Fredoka,system-ui,sans-serif;
+    font-weight:600; font-size:14px;
+    margin:auto; text-align:center; padding:16px;
+  }
+  .ev-row{
+    display:flex; align-items:baseline; gap:9px; flex-wrap:wrap;
+    padding:7px 10px; border-radius:11px;
+    background:#faf7ff; border:1.5px solid rgba(61,36,112,.16);
+    animation:popIn .18s ease-out;
+  }
+  @keyframes popIn{ from{ opacity:0; transform:translateY(-4px); } to{ opacity:1; transform:none; } }
+  .ev-time{ color:#625080; font-size:11px; }
+  .ev-tag{ font-weight:700; color:#7b3fe4; }
+  .ev-name{
+    background:var(--butter); border:1.5px solid var(--ink);
+    border-radius:999px; padding:1px 8px; font-weight:700; font-size:11px; color:var(--ink);
+  }
+  .ev-json{ color:#2a1954; word-break:break-word; }
+
+  /* Spacious 2-Column Custom Element Showcase */
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0, 1fr));
+    gap:28px;
+  }
+  .demo-card{
+    display:flex; flex-direction:column; gap:14px;
+    background:var(--cream);
+    border:2.8px solid var(--ink);
+    border-radius:26px;
+    box-shadow:0 7px 0 var(--ink);
+    padding:18px 20px 20px;
+  }
+  .demo-head{
+    display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+  }
+  .demo-tag{
+    font-family:var(--mono); font-weight:600; font-size:13.5px;
+    background:#ffffff; border:2.2px solid var(--ink); border-radius:999px;
+    padding:6px 14px;
+  }
+  .demo-tools{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .snippet{
+    font-family:var(--mono); font-size:12px;
+    color:rgba(61,36,112,.78);
+    background:#ffffff;
+    border:1.8px dashed rgba(61,36,112,.26);
+    border-radius:14px;
+    padding:9px 14px;
+    overflow-x:auto; white-space:nowrap;
+  }
+
+  @media (max-width:1080px){
+    .hero-row, .grid{ grid-template-columns:1fr; }
+  }
+  @media (max-width:680px){
+    .topbar{ padding:12px 14px; }
+    .topbar-inner{ gap:10px; justify-content:center; }
+    .title-sub{ display:none; }
+    .nav-pills{
+      width:100%; border-radius:20px; padding:6px; gap:6px;
+      flex-wrap:wrap; justify-content:center; overflow:visible;
+    }
+    .nav-link{ font-size:12.5px; padding:6px 12px; }
+    .wrap{ padding:18px 14px 44px; }
+    .hero-row, .grid{ gap:20px; }
+  }
+</style>
+<style>
+:focus-visible { outline: 3px solid #442080; outline-offset: -3px }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important }
+}
+</style>
+<style>
+.ev-row[hidden]{display:none}
+.playground-intro{margin:0 0 25px}
+.playground-intro h1{font-size:clamp(1.8rem,4vw,3rem);margin:0 0 8px}
+.playground-intro p{margin:0;line-height:1.5}
+.state-label{font-size:12px;font-weight:700;min-width:70px}
+.demo-tools button:disabled{opacity:.6;cursor:not-allowed}
+.demo-tools{flex-wrap:wrap}
+.demo-card holopull-star-pull,.demo-card holopull-toggle,.demo-card holopull-dropzone,.demo-card holopull-claw,.demo-card holopull-loader,.demo-card holopull-plunger{scroll-margin-top:130px}
+.log-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.log-tools select{font:inherit;border:2px solid var(--ink);border-radius:8px;background:#fff;color:var(--ink);max-width:100%}
+</style>
+<style>
+.skip-link{position:fixed;left:12px;top:8px;z-index:1000;padding:10px 14px;background:#fff;color:#3d2470;border:2px solid #3d2470;border-radius:8px;transform:translateY(-160%)}
+.skip-link:focus{transform:none}
+.master-mute{font:inherit;font-size:13px;font-weight:700;color:var(--ink);background:var(--cream);border:2px solid var(--ink);border-radius:999px;padding:8px 12px;cursor:pointer;min-height:40px}
+@media(max-width:680px){.topbar-inner,.brand,.nav-pills{min-width:0;max-width:100%}.nav-pills{width:100%}.master-mute{min-height:44px}}
+</style>
+<script type="module" src="./engine/site-controls.js"></script>
+<style>@media(max-width:680px){.panel,.demo-card{min-width:0}.panel{padding:14px}.panel-title,.demo-head{flex-wrap:wrap;min-width:0}.demo-head{height:auto;padding:10px}.demo-tag{overflow-wrap:anywhere}.demo-tools{max-width:100%}.demo-tools button,.log-tools button{min-height:40px}.code-box,.event-log{max-width:100%;overflow-x:auto}.ev-row{min-width:0}.ev-json{overflow-wrap:anywhere}}</style>
+<meta name="robots" content="noindex, nofollow">
+</head>
+<body>
+<a class="skip-link" href="#mainContent">Skip to main content</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <a class="logo-badge" href="./index.html">★ HoloPull</a>
+      <span class="title-sub">Zero-Build Web Components · Drop-in HTML Tags + Native DOM Events</span>
+    </div>
+    <nav class="nav-pills" aria-label="View Mode">
+      <a class="nav-link" href="./index.html">
+        <svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="1.2" y="1.2" width="4.6" height="4.6" rx="1.2"/><rect x="8.2" y="1.2" width="4.6" height="4.6" rx="1.2"/><rect x="1.2" y="8.2" width="4.6" height="4.6" rx="1.2"/><rect x="8.2" y="8.2" width="4.6" height="4.6" rx="1.2"/></svg>
+        All 8 Grid
+      </a>
+      <a class="nav-link" href="./stage.html">
+        <svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="1.5" width="11" height="11" rx="2.2"/></svg>
+        Single Stage
+      </a>
+      <a class="nav-link on" href="./demo-elements.html" aria-current="page">
+        <svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.6 3.5L1.4 7l3.2 3.5M9.4 3.5L12.6 7l-3.2 3.5"/></svg>
+        Web Components
+      </a>
+      <a class="nav-link" href="https://github.com/brajesh31-dev/HoloPull-UI" target="_blank" rel="noopener">
+        GitHub ↗
+      </a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="mainContent" tabindex="-1">
+  <div class="playground-intro"><h1>Developer playground</h1><button id="masterMute" class="master-mute" type="button" aria-pressed="false">Mute scenes</button><p>Experiment with all fourteen components, check module readiness and inspect their native event payloads.</p></div>
+  <section class="hero-row">
+    <div class="panel">
+      <div class="panel-head">
+        <span class="panel-title">2-Line Drop-In Usage <span class="pill mint">Zero Build</span></span>
+        <button class="btn" id="copyQuickstart" type="button">Copy Snippet</button>
+      </div>
+<pre class="code-box" id="quickstartCode" tabindex="0" aria-label="Quickstart code example"><span class="tok-cm">&lt;!-- Works in plain HTML, React, Vue, Svelte, Astro... --&gt;</span>
+<span class="tok-tag">&lt;script</span> <span class="tok-attr">type</span>=<span class="tok-str">"module"</span>
+  <span class="tok-attr">src</span>=<span class="tok-str">"https://brajesh31-dev.github.io/HoloPull-UI/holopull.js"</span><span class="tok-tag">&gt;&lt;/script&gt;</span>
+
+<span class="tok-tag">&lt;holopull-toggle</span> <span class="tok-attr">id</span>=<span class="tok-str">"myToggle"</span> <span class="tok-attr">height</span>=<span class="tok-str">"420"</span><span class="tok-tag">&gt;&lt;/holopull-toggle&gt;</span>
+<span class="tok-tag">&lt;script&gt;</span>
+  myToggle.addEventListener(<span class="tok-str">'change'</span>, e =&gt; console.log(e.detail));
+<span class="tok-tag">&lt;/script&gt;</span></pre>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <span class="panel-title">Live Native DOM Event Log <span class="pill butter" id="evCount">0 events</span></span>
+        <div class="log-tools"><label for="logFilter">Filter</label><select id="logFilter"><option value="all">All events</option><option value="state">Lifecycle</option><option value="action">Interactions</option></select><button class="btn" id="clearLog" type="button">Clear</button></div>
+      </div>
+      <div class="event-log" id="eventLog" tabindex="0" aria-label="Live component event log" role="log" aria-live="polite">
+        <div class="ev-empty" id="evEmpty">Interact with any &lt;holopull-*&gt; widget below (or click an API button) to watch native DOM CustomEvents stream here!</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="grid" aria-label="All 8 HoloPull Web Components">
+    <article class="demo-card">
+      <div class="demo-head">
+        <span class="demo-tag">&lt;holopull-star-pull&gt;</span>
+        <div class="demo-tools">
+          <span class="pill">event: pull</span>
+          <button class="btn accent" type="button" onclick="document.getElementById('elStar').pull(5)">.pull(5)</button>
+        </div>
+      </div>
+      <holopull-star-pull id="elStar" grid height="520"></holopull-star-pull>
+      <div class="snippet" tabindex="0" role="region" aria-label="Component example">&lt;holopull-star-pull grid height="520"&gt;&lt;/holopull-star-pull&gt;</div>
+    </article>
+
+    <article class="demo-card">
+      <div class="demo-head">
+        <span class="demo-tag">&lt;holopull-toggle&gt;</span>
+        <div class="demo-tools">
+          <span class="pill mint">event: change</span>
+          <button class="btn accent" type="button" onclick="document.getElementById('elToggle').toggle()">.toggle()</button>
+        </div>
+      </div>
+      <holopull-toggle id="elToggle" grid height="520"></holopull-toggle>
+      <div class="snippet" tabindex="0" role="region" aria-label="Component example">&lt;holopull-toggle grid height="520"&gt;&lt;/holopull-toggle&gt;</div>
+    </article>
+
+    <article class="demo-card">
+      <div class="demo-head">
+        <span class="demo-tag">&lt;holopull-dropzone&gt;</span>
+        <div class="demo-tools">
+          <span class="pill pink">event: drop</span>
+          <button class="btn accent" type="button" onclick="document.getElementById('elDrop').reset()">.reset()</button>
+        </div>
+      </div>
+      <holopull-dropzone id="elDrop" grid height="540"></holopull-dropzone>
+      <div class="snippet" tabindex="0" role="region" aria-label="Component example">&lt;holopull-dropzone grid height="540"&gt;&lt;/holopull-dropzone&gt;</div>
+    </article>
+
+    <article class="demo-card">
+      <div class="demo-head">
+        <span class="demo-tag">&lt;holopull-claw&gt;</span>
+        <div class="demo-tools">
+          <span class="pill lilac">event: select</span>
+          <button class="btn accent" type="button" onclick="document.getElementById('elClaw').shuffle()">.shuffle()</button>
+        </div>
+      </div>
+      <holopull-claw id="elClaw" grid height="540"></holopull-claw>
+      <div class="snippet" tabindex="0" role="region" aria-label="Component example">&lt;holopull-claw grid height="540"&gt;&lt;/holopull-claw&gt;</div>
+    </article>
+
+    <article class="demo-card">
+      <div class="demo-head">
+        <span class="demo-tag">&lt;holopull-loader&gt;</span>
+        <div class="demo-tools">
+          <span class="pill butter">event: complete</span>
+          <button class="btn accent" type="button" onclick="document.getElementById('elLoader').reload()">.reload()</button>
+        </div>
+      </div>
+      <holopull-loader id="elLoader" grid height="520"></holopull-loader>
+      <div class="snippet" tabindex="0" role="region" aria-label="Component example">&lt;holopull-loader grid height="520"&gt;&lt;/holopull-loader&gt;</div>
+    </article>
+
+    <article class="demo-card">
+      <div class="demo-head">
+        <span class="demo-tag">&lt;holopull-plunger&gt;</span>
+        <div class="demo-tools">
+          <span class="pill pink">event: launch</span>
+          <button class="btn accent" type="button" onclick="document.getElementById('elPlunger').launch(0.95)">.launch(0.95)</button>
+        </div>
+      </div>
+      <holopull-plunger id="elPlunger" grid height="540"></holopull-plunger>
+      <div class="snippet" tabindex="0" role="region" aria-label="Component example">&lt;holopull-plunger grid height="540"&gt;&lt;/holopull-plunger&gt;</div>
+    </article>
+    <article class="demo-card"><div class="demo-head"><span class="demo-tag">&lt;holopull-orbit-dial&gt;</span><div class="demo-tools"><span class="pill">event: change</span><button class="btn accent" type="button" onclick="document.getElementById('elOrbit').setValue(60)">.setValue(60)</button></div></div><holopull-orbit-dial id="elOrbit" height="420"></holopull-orbit-dial><div class="snippet" tabindex="0" role="region" aria-label="Component example">CSS control · native range input · no WebGL required</div></article>
+    <article class="demo-card"><div class="demo-head"><span class="demo-tag">&lt;holopull-prism-meter&gt;</span><div class="demo-tools"><span class="pill">event: change</span><button class="btn accent" type="button" onclick="document.getElementById('elPrism').setLevel(75)">.setLevel(75)</button></div></div><holopull-prism-meter id="elPrism" height="420"></holopull-prism-meter><div class="snippet" tabindex="0" role="region" aria-label="Component example">CSS control · native range input · no WebGL required</div></article>
+    <article class="demo-card"><div class="demo-head"><span class="demo-tag">&lt;holopull-piston-slider&gt;</span><div class="demo-tools"><span class="pill">event: change</span><button class="btn accent" type="button" onclick="document.getElementById('elPistonSlider').setValue(75)">.setValue(75)</button></div></div><holopull-piston-slider id="elPistonSlider" height="440" lazy></holopull-piston-slider><div class="snippet" tabindex="0" role="region" aria-label="Component example">Move a hydraulic piston through its travel.</div></article>
+    <article class="demo-card"><div class="demo-head"><span class="demo-tag">&lt;holopull-turbine-dial&gt;</span><div class="demo-tools"><span class="pill">event: change</span><button class="btn accent" type="button" onclick="document.getElementById('elTurbineDial').setValue(75)">.setValue(75)</button></div></div><holopull-turbine-dial id="elTurbineDial" height="440" lazy></holopull-turbine-dial><div class="snippet" tabindex="0" role="region" aria-label="Component example">Rotate a faceted turbine to adjust intensity.</div></article>
+    <article class="demo-card"><div class="demo-head"><span class="demo-tag">&lt;holopull-gear-stepper&gt;</span><div class="demo-tools"><span class="pill">event: change</span><button class="btn accent" type="button" onclick="document.getElementById('elGearStepper').setValue(8)">.setValue(8)</button></div></div><holopull-gear-stepper id="elGearStepper" height="440" lazy></holopull-gear-stepper><div class="snippet" tabindex="0" role="region" aria-label="Component example">Advance or reverse a ten-step mechanical gear.</div></article>
+    <article class="demo-card"><div class="demo-head"><span class="demo-tag">&lt;holopull-vault-lock&gt;</span><div class="demo-tools"><span class="pill">event: change</span><button class="btn accent" type="button" onclick="document.getElementById('elVaultLock').setLocked(true)">.setLocked(true)</button></div></div><holopull-vault-lock id="elVaultLock" height="440" lazy></holopull-vault-lock><div class="snippet" tabindex="0" role="region" aria-label="Component example">Lock or unlock the mechanical vault bolts.</div></article>
+    <article class="demo-card"><div class="demo-head"><span class="demo-tag">&lt;holopull-signal-lever&gt;</span><div class="demo-tools"><span class="pill">event: change</span><button class="btn accent" type="button" onclick="document.getElementById('elSignalLever').setPosition(2)">.setPosition(2)</button></div></div><holopull-signal-lever id="elSignalLever" height="440" lazy></holopull-signal-lever><div class="snippet" tabindex="0" role="region" aria-label="Component example">Move a lever between standby, ready and active.</div></article>
+    <article class="demo-card"><div class="demo-head"><span class="demo-tag">&lt;holopull-capsule-carousel&gt;</span><div class="demo-tools"><span class="pill">event: change</span><button class="btn accent" type="button" onclick="document.getElementById('elCapsuleCarousel').setIndex(4)">.setIndex(4)</button></div></div><holopull-capsule-carousel id="elCapsuleCarousel" height="440" lazy></holopull-capsule-carousel><div class="snippet" tabindex="0" role="region" aria-label="Component example">Index a rotating mechanical magazine of five abstract capsules.</div></article>
+  </section>
+</main>
+
+<script>
+  const logEl = document.getElementById('eventLog');
+  const emptyEl = document.getElementById('evEmpty');
+  const countEl = document.getElementById('evCount');
+  let evCount = 0;
+
+  function appendEvent(tagName, eventName, detail){
+    if (emptyEl && emptyEl.parentNode) emptyEl.remove();
+    evCount++;
+    countEl.textContent = `${evCount} event${evCount === 1 ? '' : 's'}`;
+    const row = document.createElement('div');
+    row.className = 'ev-row';
+    const ts = new Date().toLocaleTimeString([], { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    row.dataset.kind = eventName === 'state' ? 'state' : 'action';
+    for (const [cls, value] of [['ev-time',ts],['ev-tag','<' + tagName + '>'],['ev-name',eventName],['ev-json',JSON.stringify(detail)]]) {
+      const span = document.createElement('span'); span.className = cls; span.textContent = value; row.append(span);
+    }
+    const filter = document.getElementById('logFilter').value;
+    row.hidden = filter !== 'all' && row.dataset.kind !== filter;
+    logEl.prepend(row);
+    while (logEl.children.length > 30) logEl.lastElementChild.remove();
+  }
+
+  // Listen to each component's native semantic DOM event!
+  document.getElementById('elStar').addEventListener('pull', e => appendEvent('holopull-star-pull', 'pull', e.detail));
+  document.getElementById('elToggle').addEventListener('change', e => appendEvent('holopull-toggle', 'change', e.detail));
+  document.getElementById('elDrop').addEventListener('drop', e => appendEvent('holopull-dropzone', 'drop', e.detail));
+  document.getElementById('elClaw').addEventListener('select', e => appendEvent('holopull-claw', 'select', e.detail));
+  document.getElementById('elLoader').addEventListener('complete', e => appendEvent('holopull-loader', 'complete', e.detail));
+  document.getElementById('elPlunger').addEventListener('launch', e => appendEvent('holopull-plunger', 'launch', e.detail));
+
+  document.getElementById('elOrbit').addEventListener('change', e => appendEvent('holopull-orbit-dial', 'change', e.detail));
+  document.getElementById('elPrism').addEventListener('change', e => appendEvent('holopull-prism-meter', 'change', e.detail));
+  document.getElementById('elPistonSlider').addEventListener('change', e => appendEvent('holopull-piston-slider', 'change', e.detail));
+  document.getElementById('elTurbineDial').addEventListener('change', e => appendEvent('holopull-turbine-dial', 'change', e.detail));
+  document.getElementById('elGearStepper').addEventListener('change', e => appendEvent('holopull-gear-stepper', 'change', e.detail));
+  document.getElementById('elVaultLock').addEventListener('change', e => appendEvent('holopull-vault-lock', 'change', e.detail));
+  document.getElementById('elSignalLever').addEventListener('change', e => appendEvent('holopull-signal-lever', 'change', e.detail));
+  document.getElementById('elCapsuleCarousel').addEventListener('change', e => appendEvent('holopull-capsule-carousel', 'change', e.detail));
+  document.getElementById('logFilter').addEventListener('change', e => {
+    for (const row of logEl.querySelectorAll('.ev-row')) row.hidden = e.target.value !== 'all' && row.dataset.kind !== e.target.value;
+  });
+  for (const card of document.querySelectorAll('.demo-card')) {
+    const element = card.querySelector('[id^="el"]');
+    const tools = card.querySelector('.demo-tools');
+    const buttons = [...tools.querySelectorAll('button')];
+    const status = document.createElement('span'); status.className = 'state-label'; status.setAttribute('role','status');
+    const reset = document.createElement('button'); reset.type = 'button'; reset.className = 'btn'; reset.textContent = 'Reload frame';
+    reset.addEventListener('click', () => element.resetFrame());
+    const theme = document.createElement('select'); theme.setAttribute('aria-label', 'Frame theme for ' + element.localName);
+    for (const name of ['classic','mint','midnight']) { const option=document.createElement('option'); option.value=name; option.textContent=name; theme.append(option); }
+    theme.addEventListener('change',()=>element.setTheme(theme.value));
+    tools.append(status, reset, theme);
+    const update = () => {
+      status.textContent = 'Scene: ' + (element.state || 'loading');
+      buttons.forEach(button => { button.disabled = !element.ready; });
+      reset.disabled = typeof element.resetFrame !== 'function';
+    };
+    element.addEventListener('holopull-state', e => { update(); appendEvent(element.localName,'state',e.detail); });
+    update();
+    customElements.whenDefined(element.localName).then(update);
+  }
+
+  document.getElementById('clearLog').addEventListener('click', () => {
+    logEl.innerHTML = '';
+    logEl.appendChild(emptyEl);
+    evCount = 0;
+    countEl.textContent = '0 events';
+  });
+
+  document.getElementById('copyQuickstart').addEventListener('click', async e => {
+    const raw = `<script type="module" src="https://brajesh31-dev.github.io/HoloPull-UI/holopull.js"><\/script>\n\n<holopull-toggle id="myToggle" height="420"></holopull-toggle>\n<script>\n  myToggle.addEventListener('change', e => console.log(e.detail));\n<\/script>`;
+    try {
+      await navigator.clipboard.writeText(raw);
+      e.target.textContent = '✓ Copied!';
+      setTimeout(() => { e.target.textContent = 'Copy Snippet'; }, 1600);
+    } catch { e.target.textContent = 'Copy unavailable — select snippet'; }
+  });
+</script>
+</body>
+</html>

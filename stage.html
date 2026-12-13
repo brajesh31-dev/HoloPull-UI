@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>HoloPull · Single Stage</title>
+<meta name="description" content="Explore fourteen HoloPull components in a shareable single-stage showcase, with API methods and event details.">
+<meta property="og:title" content="HoloPull · Single Stage">
+<meta property="og:description" content="Explore fourteen HoloPull components in a shareable single-stage showcase, with API methods and event details.">
+<meta property="og:site_name" content="HoloPull">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://brajesh31-dev.github.io/HoloPull-UI/assets/grid-preview.png">
+<meta property="og:image:alt" content="HoloPull development showcase gallery preview">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="HoloPull · Single Stage">
+<meta name="twitter:description" content="Explore fourteen HoloPull components in a shareable single-stage showcase, with API methods and event details.">
+<meta name="twitter:image" content="https://brajesh31-dev.github.io/HoloPull-UI/assets/grid-preview.png">
+<meta name="twitter:image:alt" content="HoloPull development showcase gallery preview">
+<link rel="icon" type="image/svg+xml" href="./assets/brand/icon.svg">
+<link rel="canonical" href="https://brajesh31-dev.github.io/HoloPull-UI/stage.html">
+<meta property="og:url" content="https://brajesh31-dev.github.io/HoloPull-UI/stage.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{ --ink:#3d2470; --bg:#faf7ff; --cream:#fff8ee; --butter:#ffe27a; --pink:#ff9bc8; --mint:#a8f0cf; }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{
+    margin:0; height:100%; background:#ffffff;
+    font-family:Fredoka,system-ui,sans-serif; color:var(--ink);
+    overflow:hidden; display:flex; flex-direction:column;
+  }
+  .topbar{
+    flex:0 0 auto; z-index:20;
+    padding:14px 24px;
+    background:rgba(250,247,255,.94);
+    border-bottom:2.5px solid rgba(61,36,112,.14);
+    display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;
+  }
+  .side-link{
+    text-decoration:none; font:inherit; font-weight:700; font-size:13.5px;
+    color:var(--ink); background:var(--mint);
+    border:2.4px solid var(--ink); border-radius:999px;
+    padding:8px 16px; box-shadow:0 3.5px 0 var(--ink);
+    display:inline-flex; align-items:center; gap:7px; white-space:nowrap;
+    transition:transform .12s, box-shadow .12s, background .15s;
+  }
+  .side-link:hover{ transform:translateY(-1px); box-shadow:0 4.5px 0 var(--ink); background:#90f0c2; }
+  .side-link:active{ transform:translateY(2px); box-shadow:0 1px 0 var(--ink); }
+  .side-link.alt{ background:var(--cream); }
+  .side-link.alt:hover{ background:#ffffff; }
+
+  .nav{
+    display:inline-flex; align-items:center; gap:8px;
+    padding:6px; background:var(--cream);
+    border:2.5px solid var(--ink); border-radius:999px;
+    box-shadow:0 4px 0 var(--ink);
+    max-width:100%; overflow-x:auto; scrollbar-width:none;
+  }
+  .nav::-webkit-scrollbar{ display:none; }
+  .tab{
+    appearance:none; font:inherit; font-weight:700; font-size:13.5px; letter-spacing:.015em;
+    white-space:nowrap; color:var(--ink); background:transparent;
+    border:2px solid transparent; border-radius:999px;
+    padding:8px 16px; cursor:pointer;
+    transition:background .15s, border-color .15s, transform .1s;
+  }
+  .tab:hover{ background:#ffffff; }
+  .tab.on{ background:var(--butter); border-color:var(--ink); }
+
+  .stage-wrap{ position:relative; flex:1 1 auto; min-height:0; background:#ffffff; }
+  iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; background:#ffffff; display:block; }
+
+  @media (max-width:1080px){
+    .topbar{ padding:12px 16px; gap:10px; justify-content:center; }
+    .side-link.alt{ display:none; }
+  }
+  @media (max-width:640px){
+    .topbar{ padding:10px 12px; gap:8px; }
+    .side-link{ font-size:12.5px; padding:6px 13px; }
+    .nav{ gap:4px; padding:5px; }
+    .tab{ font-size:12.5px; padding:6px 12px; }
+  }
+</style>
+<style>
+:focus-visible { outline: 3px solid #442080; outline-offset: -3px }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important }
+}
+</style>
+<style>
+.showcase-info{flex:0 0 auto;background:var(--cream);border-bottom:2px solid var(--ink);padding:10px 24px;display:flex;gap:12px 20px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.showcase-info h1{font-size:clamp(17px,2vw,25px);margin:0 0 3px}
+.showcase-info p{font-size:13px;margin:0;line-height:1.4}
+.showcase-info code{font-size:12px;overflow-wrap:anywhere}
+.showcase-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.showcase-actions a{font-size:12px;color:var(--ink);font-weight:700}
+@media(max-width:640px){.showcase-info{padding:8px 12px;gap:8px}.showcase-info p{font-size:12px}}
+</style>
+<style>
+.skip-link{position:fixed;left:12px;top:8px;z-index:1000;padding:10px 14px;background:#fff;color:#3d2470;border:2px solid #3d2470;border-radius:8px;transform:translateY(-160%)}
+.skip-link:focus{transform:none}
+.master-mute{font:inherit;font-size:13px;font-weight:700;color:var(--ink);background:var(--cream);border:2px solid var(--ink);border-radius:999px;padding:8px 12px;cursor:pointer;min-height:40px}
+@media(max-width:680px){.topbar-inner,.brand,.nav-pills{min-width:0;max-width:100%}.nav-pills{width:100%}.master-mute{min-height:44px}}
+</style>
+<script type="module" src="./engine/site-controls.js"></script>
+<style>@media(max-width:680px){.topbar{gap:6px}.showcase-info{padding:8px 10px;gap:6px}.showcase-actions{gap:8px}.showcase-actions .master-mute{min-height:40px}.side-link.alt{display:inline-flex}.tab{min-height:40px}} @media(max-height:460px){.showcase-info p{display:none}.showcase-info{padding:4px 10px}.topbar{padding:6px 10px}.stage-wrap{min-height:180px}html,body{overflow:auto}}</style>
+<meta name="robots" content="noindex, nofollow">
+</head>
+<body>
+<a class="skip-link" href="#mainContent">Skip to main content</a>
+<header class="topbar">
+  <a class="side-link" href="./index.html">
+    <svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="1.2" y="1.2" width="4.6" height="4.6" rx="1.2"/><rect x="8.2" y="1.2" width="4.6" height="4.6" rx="1.2"/><rect x="1.2" y="8.2" width="4.6" height="4.6" rx="1.2"/><rect x="8.2" y="8.2" width="4.6" height="4.6" rx="1.2"/></svg>
+    All 8 Grid
+  </a>
+  <nav class="nav" role="tablist" aria-label="HoloPull Components">
+    <button class="tab on" id="tab-star-pull" aria-controls="stagePanel" tabindex="0" data-slug="star-pull" data-src="./star-pull/index.html" role="tab" aria-selected="true">01 · Star Pull</button>
+    <button class="tab" id="tab-toggle" aria-controls="stagePanel" tabindex="-1" data-slug="toggle" data-src="./toggle/index.html" role="tab" aria-selected="false">02 · Toggle</button>
+    <button class="tab" id="tab-dropzone" aria-controls="stagePanel" tabindex="-1" data-slug="dropzone" data-src="./dropzone/index.html" role="tab" aria-selected="false">03 · Dropzone</button>
+    <button class="tab" id="tab-claw" aria-controls="stagePanel" tabindex="-1" data-slug="claw" data-src="./claw/index.html" role="tab" aria-selected="false">04 · Claw Select</button>
+    <button class="tab" id="tab-loader" aria-controls="stagePanel" tabindex="-1" data-slug="loader" data-src="./loader/index.html" role="tab" aria-selected="false">05 · Rail Loader</button>
+    <button class="tab" id="tab-plunger" aria-controls="stagePanel" tabindex="-1" data-slug="plunger" data-src="./plunger/index.html" role="tab" aria-selected="false">06 · Plunger</button>
+    <button class="tab" id="tab-orbit-dial" aria-controls="stagePanel" tabindex="-1" data-slug="orbit-dial" data-src="./orbit-dial/index.html" role="tab" aria-selected="false">07 · Orbit Dial</button>
+    <button class="tab" id="tab-prism-meter" aria-controls="stagePanel" tabindex="-1" data-slug="prism-meter" data-src="./prism-meter/index.html" role="tab" aria-selected="false">08 · Prism Meter</button>
+    <button class="tab" id="tab-piston-slider" aria-controls="stagePanel" tabindex="-1" data-slug="piston-slider" data-src="./piston-slider/index.html" role="tab" aria-selected="false">09 · Piston Slider</button>
+    <button class="tab" id="tab-turbine-dial" aria-controls="stagePanel" tabindex="-1" data-slug="turbine-dial" data-src="./turbine-dial/index.html" role="tab" aria-selected="false">10 · Turbine Dial</button>
+    <button class="tab" id="tab-gear-stepper" aria-controls="stagePanel" tabindex="-1" data-slug="gear-stepper" data-src="./gear-stepper/index.html" role="tab" aria-selected="false">11 · Gear Stepper</button>
+    <button class="tab" id="tab-vault-lock" aria-controls="stagePanel" tabindex="-1" data-slug="vault-lock" data-src="./vault-lock/index.html" role="tab" aria-selected="false">12 · Vault Lock</button>
+    <button class="tab" id="tab-signal-lever" aria-controls="stagePanel" tabindex="-1" data-slug="signal-lever" data-src="./signal-lever/index.html" role="tab" aria-selected="false">13 · Signal Lever</button>
+    <button class="tab" id="tab-capsule-carousel" aria-controls="stagePanel" tabindex="-1" data-slug="capsule-carousel" data-src="./capsule-carousel/index.html" role="tab" aria-selected="false">14 · Capsule Carousel</button>
+  </nav>
+  <a class="side-link alt" href="./demo-elements.html">&lt;/&gt; Web Components</a>
+</header>
+<section class="showcase-info" aria-labelledby="showcaseTitle"><div><h1 id="showcaseTitle">Star Pull</h1><p id="showcaseDescription">Interactive rating and collectible reveal.</p></div><div><code id="showcaseTag">holopull-star-pull</code><p id="showcaseAPI">pull(1–5) · event: pull</p></div><div class="showcase-actions"><a id="showcaseDirect" href="./star-pull/index.html">Open standalone ↗</a><a id="showcasePlayground" href="./demo-elements.html#elStar">Try API ↗</a><a href="./LICENSE">MIT</a><button id="masterMute" class="master-mute" type="button" aria-pressed="false">Mute scenes</button></div></section>
+<main class="stage-wrap" id="mainContent" tabindex="-1"><div id="stagePanel" role="tabpanel" aria-labelledby="tab-star-pull" style="position:absolute;inset:0">
+  <iframe id="stage" src="./star-pull/index.html" title="HoloPull Component" allow="autoplay"></iframe>
+</div></main>
+<script>
+  const tabs = [...document.querySelectorAll('button.tab')];
+  let stage = document.getElementById('stage');
+  const details = {
+    'star-pull': ['Star Pull','Interactive rating and collectible reveal. Choose a star to start.','pull(1–5) · event: pull','elStar'],
+    toggle: ['Capsule Toggle','A tactile binary switch. Press Space or Enter, or tap.','toggle(true | false) · event: change','elToggle'],
+    dropzone: ['Capsule Dropzone','Try a sample file or drag a file into the local demo.','reset() · event: drop','elDrop'],
+    claw: ['Claw Select','Explore a toy-machine picker and choose a slot.','shuffle() · event: select','elClaw'],
+    loader: ['Rail Loader','Replay the animated progress and collectible sequence.','reload() · event: complete','elLoader'],
+    plunger: ['Spring Plunger','Launch a capsule with adjustable power.','launch(0.15–1) · event: launch','elPlunger'],
+    'orbit-dial': ['Orbit Dial','Set a numeric value from 0 to 100 using the orbit control.','setValue(0–100) · event: change','elOrbit'],
+    'prism-meter': ['Prism Meter','Set a level from 0 to 100 with a segmented prism display.','setLevel(0–100) · event: change','elPrism'],
+    'piston-slider': ["Piston Slider","Move a hydraulic piston through its travel.","setValue(0–100) · event: change","elPistonSlider"],
+    'turbine-dial': ["Turbine Dial","Rotate a faceted turbine to adjust intensity.","setValue(0–100) · event: change","elTurbineDial"],
+    'gear-stepper': ["Gear Stepper","Advance or reverse a ten-step mechanical gear.","setValue(0–10) · event: change","elGearStepper"],
+    'vault-lock': ["Vault Lock","Lock or unlock the mechanical vault bolts.","setLocked(true/false) · event: change","elVaultLock"],
+    'signal-lever': ["Signal Lever","Move a lever between standby, ready and active.","setPosition(0–2) · event: change","elSignalLever"],
+    'capsule-carousel': ["Capsule Carousel","Index a rotating mechanical magazine of five abstract capsules.","setIndex(0–4) · event: change","elCapsuleCarousel"]
+  };
+  function select(i, push = false) {
+    const tab = tabs[i];
+    tabs.forEach(b => {
+      b.classList.toggle('on', b === tab);
+      b.setAttribute('aria-selected', String(b === tab));
+      b.tabIndex = b === tab ? 0 : -1;
+    });
+    const slug = tab.dataset.slug, detail = details[slug];
+    if (push && new URLSearchParams(location.search).get('c') !== slug) history.pushState(null, '', '?c=' + slug);
+    document.getElementById('showcaseTitle').textContent = detail[0];
+    document.getElementById('showcaseDescription').textContent = detail[1];
+    document.getElementById('showcaseTag').textContent = 'holopull-' + slug;
+    document.getElementById('showcaseAPI').textContent = detail[2];
+    document.getElementById('showcaseDirect').href = tab.dataset.src;
+    document.getElementById('showcasePlayground').href = './demo-elements.html#' + detail[3];
+    document.getElementById('stagePanel').setAttribute('aria-labelledby', tab.id);
+    stage.title = 'HoloPull — ' + detail[0];
+    const next = new URL(tab.dataset.src, location.href).href;
+    if (stage.src !== next) {
+      // Navigating an existing iframe can add a second entry to browser history.
+      // Insert a new frame so each stage selection has only the parent entry.
+      const frame = stage.cloneNode(false);
+      frame.src = next;
+      stage.replaceWith(frame);
+      stage = frame;
+    }
+  }
+  function restore() {
+    const value = new URLSearchParams(location.search).get('c');
+    select(Math.max(0, tabs.findIndex((b,i) => b.dataset.slug === value || String(i+1) === value)));
+  }
+  tabs.forEach((b,i) => {
+    b.onclick = () => select(i,true);
+    b.onkeydown = e => {
+      const next = {ArrowLeft:(i+tabs.length-1)%tabs.length, ArrowRight:(i+1)%tabs.length, Home:0, End:tabs.length-1}[e.key];
+      if (next === undefined) return;
+      e.preventDefault();
+      tabs[next].focus();
+      select(next,true);
+    };
+  });
+  addEventListener('popstate', restore);
+  restore();
+</script></body></html>

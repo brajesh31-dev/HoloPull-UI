@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HoloPull · Orbit Dial</title>
+<meta name="description" content="Set a numeric value from 0 to 100 with a circular CSS control.">
+<meta property="og:title" content="HoloPull · Orbit Dial">
+<meta property="og:description" content="Set a numeric value from 0 to 100 with a circular CSS control.">
+<meta property="og:site_name" content="HoloPull">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://brajesh31-dev.github.io/HoloPull-UI/assets/grid-preview.png">
+<meta property="og:image:alt" content="HoloPull development showcase gallery preview">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="HoloPull · Orbit Dial">
+<meta name="twitter:description" content="Set a numeric value from 0 to 100 with a circular CSS control.">
+<meta name="twitter:image" content="https://brajesh31-dev.github.io/HoloPull-UI/assets/grid-preview.png">
+<meta name="twitter:image:alt" content="HoloPull development showcase gallery preview">
+<link rel="icon" type="image/svg+xml" href="../assets/brand/icon.svg">
+<link rel="canonical" href="https://brajesh31-dev.github.io/HoloPull-UI/orbit-dial/">
+<meta property="og:url" content="https://brajesh31-dev.github.io/HoloPull-UI/orbit-dial/">
+<link rel="stylesheet" href="../engine/controls.css">
+<meta name="robots" content="noindex, nofollow">
+</head><body>
+<main aria-labelledby="heading"><h1 id="heading">Orbit Dial</h1><p>Set a numeric value from 0 to 100 using the orbit control.</p>
+<div class="control-visual" aria-hidden="true"><div class="dial" id="visual"><div class="dial-inner" id="dialValue">50</div></div></div>
+<label for="level">Value</label> <output id="value" for="level" class="value" aria-hidden="true">50</output><input id="level" type="range" min="0" max="100" step="1" value="50">
+<div class="presets"><button type="button" data-value="0" aria-pressed="false" aria-label="Set value to 0">0</button><button type="button" data-value="50" aria-pressed="true" aria-label="Set value to 50">50</button><button type="button" data-value="100" aria-pressed="false" aria-label="Set value to 100">100</button><label for="theme">Scene theme</label><select id="theme"><option value="classic">Classic</option><option value="mint">Mint</option><option value="midnight">Midnight</option></select></div></main>
+<script type="module">
+import { isParentCommand, announceSceneReady, postSceneEvent } from '../engine/interaction.js';
+import { normalizeLevel, normalizeTheme } from '../engine/control-utils.js';
+const slider=document.getElementById('level'), value=document.getElementById('value'), visual=document.getElementById('visual');
+const presets=[...document.querySelectorAll('[data-value]')];
+let currentValue = 50;
+function update(input, emit=true){
+ const number=normalizeLevel(input);
+ const changed = number !== currentValue;
+ currentValue = number;
+ slider.value=String(number); value.textContent=String(number);
+ for(const button of presets)button.setAttribute('aria-pressed',String(Number(button.dataset.value)===number));
+ visual.style.setProperty('--value',String(number)); document.getElementById('dialValue').textContent=String(number);
+ if(emit && changed) postSceneEvent('orbit-dial','change',{value:number});
+}
+slider.addEventListener('input',()=>update(slider.value));
+presets.forEach(button=>button.addEventListener('click',()=>update(button.dataset.value)));
+document.getElementById('theme').addEventListener('change',e=>{document.documentElement.dataset.theme=normalizeTheme(e.target.value);});
+window.addEventListener('message', e => {
+ if (!isParentCommand(e)) return;
+ if(e.data.type==='hp:orbit')update(e.data.value);
+});
+update(50,false);
+announceSceneReady('orbit-dial');
+</script><script src="../site/detail.js"></script></body></html>

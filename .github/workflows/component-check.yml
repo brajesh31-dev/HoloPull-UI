@@ -1,0 +1,49 @@
+name: HoloPull component verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  component-contracts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [protocol, real]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+      - name: Install pinned browser runner
+        run: |
+          python3 -m venv "$RUNNER_TEMP/hp-browser"
+          "$RUNNER_TEMP/hp-browser/bin/python" -m pip install -r tools/requirements-browser.txt
+          "$RUNNER_TEMP/hp-browser/bin/python" -m playwright install --with-deps chromium
+      - name: Install pinned Three.js for local-only real scene tests
+        if: matrix.mode == 'real'
+        run: |
+          mkdir -p "$RUNNER_TEMP/hp-three"
+          cp tools/dependencies/package.json "$RUNNER_TEMP/hp-three/"
+          cd "$RUNNER_TEMP/hp-three"
+          npm install --ignore-scripts --no-audit --no-fund
+      - name: Run component browser checks
+        env:
+          MODE: ${{ matrix.mode }}
+        run: |
+          export HP_THREE_DIR="$RUNNER_TEMP/hp-three/node_modules/three"
+          if [ "$MODE" = real ]; then
+            "$RUNNER_TEMP/hp-browser/bin/python" tests/component_browser.py --real
+          else
+            "$RUNNER_TEMP/hp-browser/bin/python" tests/component_browser.py
+          fi

@@ -1,0 +1,8 @@
+{
+  "name": "holopull-browser-dependency-audit",
+  "version": "0.0.0",
+  "private": true,
+  "dependencies": {
+    "three": "0.170.0"
+  }
+}

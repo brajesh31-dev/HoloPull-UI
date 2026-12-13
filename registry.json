@@ -1,0 +1,86 @@
+{
+  "holopull-star-pull": {
+    "slug": "star-pull",
+    "title": "Star Pull · Rating Gacha",
+    "defaultHeight": "540px",
+    "event": "pull"
+  },
+  "holopull-toggle": {
+    "slug": "toggle",
+    "title": "Capsule Toggle · Switch",
+    "defaultHeight": "500px",
+    "event": "change"
+  },
+  "holopull-dropzone": {
+    "slug": "dropzone",
+    "title": "Capsule Dropzone · Uploader",
+    "defaultHeight": "540px",
+    "event": "drop"
+  },
+  "holopull-claw": {
+    "slug": "claw",
+    "title": "Claw Select · Picker",
+    "defaultHeight": "540px",
+    "event": "select"
+  },
+  "holopull-loader": {
+    "slug": "loader",
+    "title": "Rail Loader · Progress",
+    "defaultHeight": "520px",
+    "event": "complete"
+  },
+  "holopull-plunger": {
+    "slug": "plunger",
+    "title": "Spring Plunger · Launcher",
+    "defaultHeight": "540px",
+    "event": "launch"
+  },
+  "holopull-orbit-dial": {
+    "slug": "orbit-dial",
+    "title": "Orbit Dial · Precision Control",
+    "defaultHeight": "420px",
+    "event": "change"
+  },
+  "holopull-prism-meter": {
+    "slug": "prism-meter",
+    "title": "Prism Meter · Level Control",
+    "defaultHeight": "420px",
+    "event": "change"
+  },
+  "holopull-piston-slider": {
+    "slug": "piston-slider",
+    "title": "Piston Slider · Linear adjustment",
+    "defaultHeight": "440px",
+    "event": "change"
+  },
+  "holopull-turbine-dial": {
+    "slug": "turbine-dial",
+    "title": "Turbine Dial · Rotary adjustment",
+    "defaultHeight": "440px",
+    "event": "change"
+  },
+  "holopull-gear-stepper": {
+    "slug": "gear-stepper",
+    "title": "Gear Stepper · Quantity control",
+    "defaultHeight": "440px",
+    "event": "change"
+  },
+  "holopull-vault-lock": {
+    "slug": "vault-lock",
+    "title": "Vault Lock · Binary latch",
+    "defaultHeight": "440px",
+    "event": "change"
+  },
+  "holopull-signal-lever": {
+    "slug": "signal-lever",
+    "title": "Signal Lever · Three-position selector",
+    "defaultHeight": "440px",
+    "event": "change"
+  },
+  "holopull-capsule-carousel": {
+    "slug": "capsule-carousel",
+    "title": "Capsule Carousel · Five-slot selector",
+    "defaultHeight": "440px",
+    "event": "change"
+  }
+}

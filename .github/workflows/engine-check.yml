@@ -1,0 +1,27 @@
+name: HoloPull engine lifecycle verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  webgl-context:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Install pinned browser test dependency
+        run: |
+          python3 -m venv "$RUNNER_TEMP/hp-browser"
+          "$RUNNER_TEMP/hp-browser/bin/python" -m pip install -r tools/requirements-browser.txt
+          "$RUNNER_TEMP/hp-browser/bin/python" -m playwright install --with-deps chromium
+      - name: Exercise WebGL lifecycle on a synthetic canvas
+        run: |
+          "$RUNNER_TEMP/hp-browser/bin/python" tests/webgl_lifecycle.py
