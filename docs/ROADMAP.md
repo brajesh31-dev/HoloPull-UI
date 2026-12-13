@@ -47,7 +47,7 @@ Retain the eight documented duplicate groups: icon/favicon, five scene-local pop
 
 ## Phase B — source and architecture audit
 
-Status: in progress. Reviewed snapshot [8d2d822](https://github.com/brajesh31-dev/HoloPull-UI/commit/8d2d8226ea33f5e64fa38db4f4e1d944948c7c14237dbba6af349f45ab434f02), with all four CI workflows passing: [source](https://github.com/brajesh31-dev/HoloPull-UI/actions/runs/49173086124), [component](https://github.com/brajesh31-dev/HoloPull-UI/actions/runs/49173086168), [engine](https://github.com/brajesh31-dev/HoloPull-UI/actions/runs/49173086310), and [staging](https://github.com/brajesh31-dev/HoloPull-UI/actions/runs/49173086189). These establish the current baseline, not coverage of the new findings.
+Status: accepted (see final Phase B audit acceptance below). Initial reviewed snapshot [8d2d822](https://github.com/brajesh31-dev/HoloPull-UI/commit/8d2d8226ea33f5e64fa38db4f4e1d944948c7c14237dbba6af349f45ab434f02), with all four CI workflows passing: [source](https://github.com/brajesh31-dev/HoloPull-UI/actions/runs/49173086124), [component](https://github.com/brajesh31-dev/HoloPull-UI/actions/runs/49173086168), [engine](https://github.com/brajesh31-dev/HoloPull-UI/actions/runs/49173086310), and [staging](https://github.com/brajesh31-dev/HoloPull-UI/actions/runs/49173086189). These establish the current baseline, not coverage of the new findings.
 
 ### Inventory and architecture review
 
@@ -93,7 +93,84 @@ All four workflows passed on [d7288f8](https://github.com/brajesh31-dev/HoloPull
 Reviewed the principal command, state-transition, reveal, reset and disposal paths of all six WebGL scenes: Star Pull busy/tween/reveal, Toggle generation/close delay, Dropzone empty/falling/smoke/shaking/revealed and reset, Claw aiming/dropping/grabbing/lifting/revealed and shuffle, Loader loading/anticipation/pop and restart, Plunger ready/pulling/launch/stall/anticipation and reload. Loader and Plunger explicitly clear owned timer arrays on restart/exit. No runtime changes made.
 
 - B16 / high, recoverability — Star Pull sets busy=true and locks the controls in pull() (lines 3053-3067), starts a potentially rejecting sticker load, awaits it near line 3127, and only clears busy after successful reveal. ensureToyLoaded (line 2974) delegates to the rejectable resource cache; probeAvailableToys (line 2998) adds catalog IDs without checking asset availability. A missing or failed sticker request can therefore leave the interaction locked. Reproduce by aborting one selected sticker request in a browser test with synthetic data, assert an error state and successful retry, and prevent unhandled rejection. This is a source-confirmed failure path, not an executed browser reproduction yet.
-- Remaining audit work: complete granular shader/scene semantic review and reproduce prioritized failure paths not yet exercised, including B14 renderer state isolation and B16. Existing green CI does not cover those failure paths. Phase B remains open; Phase C has not started.
+- Remaining audit work: complete granular shader/scene semantic review and reproduce prioritized failure paths not yet exercised, including B14 renderer state isolation and B16. Existing green CI does not cover those failure paths. Phase B was open at this intermediate checkpoint; see final acceptance below.
+
+### Final Phase B audit acceptance
+
+Accepted on the audited engineering snapshot [23e7f01](https://github.com/brajesh31-dev/HoloPull-UI/commit/23e7f0198877f58b54d776fd81deccf1103b869baca739e46d7dd4d033dc1554). All four exact-commit workflows passed: [source](https://github.com/brajesh31-dev/HoloPull-UI/actions/runs/49174864204), [components](https://github.com/brajesh31-dev/HoloPull-UI/actions/runs/49174864095), [WebGL lifecycle](https://github.com/brajesh31-dev/HoloPull-UI/actions/runs/49174864111), and [staging](https://github.com/brajesh31-dev/HoloPull-UI/actions/runs/49174864080). Public deployment remains intentionally skipped. Prior status entries document the audit's progression, not the current status.
+
+The final targeted semantic pass reviewed shader material bindings, MRT attachment layouts, edge/blur/resolve passes, depth conversion, sticker front/back/core shaders, particle limits and ownership, principal scene transitions, dependency and packaging boundaries, build path safety, browser fixtures and API documentation. It included a scan of shader sites in the shared engine and all six WebGL scenes. The earlier whole-tree static audit, entry-point reviews, asset validation and real Chromium checks remain the broader coverage evidence.
+
+| Finding | Final audit evidence |
+| --- | --- |
+| B01 | Exact-commit CI diagnostic reproduced ReferenceError: HTMLElement is not defined. |
+| B02 | Executed the actual isParentCommand and postSceneEvent functions with synthetic parent/window objects and a synthetic filename. Direct parent accepted regardless of supplied origin; unrelated window rejected; filename metadata was posted with target origin *. This establishes the designed trust boundary, not an observed third-party disclosure. |
+| B13 | Executed the actual item initializer with spec.tier=5 and deterministic Math.random values 0 and 0.99. It produced tiers 1 and 5 respectively. Preserve randomized behavior until an explicit product contract is selected; do not silently alter choreography. |
+| B14 | Executed the exact shared InkPipeline.render method against a synthetic renderer on normal completion and a forced render exception. Caller target and autoClear restored; caller clear color 123, alpha 0.6 and enabled scissor [2,3,4,5] changed to color 0, alpha 0 and disabled scissor [1,2,3,4] in both cases. State leakage reproduced at the method boundary. |
+| B16 | Executed the exact Star Pull pull function with a synthetic rejected sticker promise and immediate reduced-motion tween/scene doubles. The call rejected with the synthetic load failure; busy and locked both remained true. Recoverability defect reproduced at the function boundary. |
+| B17 / high, shader portability | Literal-bound scan found 11 reversed smoothstep calls: shared engine 5 (1037, 1043, 1044, 1094, 1100), Star Pull 2 (950, 2113), Dropzone 2 (582, 591), Claw 2 (323, 325). Also review expression-bound reversals, including the shared resolve shader's rIn + aa / rIn - aa. GLSL ES specifies undefined results for descending or equal edges ([smoothstep reference](https://docs.gl/el3/smoothstep)). Use one minus an ascending-edge smoothstep for intended inverse ramps and validate equivalent visual output. This is a source-confirmed portability defect, not a measured failure on all GPUs. |
+
+The synthetic executions used the actual extracted functions from the audited commit, not rewritten implementations. They did not execute the surrounding full WebGL scene or real media; full integration regressions remain mandatory in the repair phases.
+
+#### Reproducing the two priority failures
+
+From a checkout of the audited commit, run this isolated diagnostic with Node 22+. It observes the baseline rather than adding a test that requires defects to remain present.
+
+```js
+// Run using node --input-type=module, with the following as stdin.
+import { readFileSync } from 'node:fs';
+const engine = readFileSync('engine/holopull-engine.js', 'utf8');
+const html = readFileSync('star-pull/index.html', 'utf8');
+function excerpt(source, start, end) {
+  const a = source.indexOf(start), b = source.indexOf(end, a + 1);
+  if (a < 0 || b <= a) throw Error('Audit anchors changed');
+  return source.slice(a, b);
+}
+const method = excerpt(engine, '  render(scene, camera){',
+  '  /** Release only resources owned by this pipeline.');
+const render = new Function('return ({' + method + '}).render')();
+for (const fail of [false, true]) {
+  const state = {target:'caller-target',color:123,alpha:.6,
+    scissor:[2,3,4,5],enabled:true};
+  const r = {autoClear:true,getRenderTarget:()=>state.target,
+    setRenderTarget:v=>state.target=v,getPixelRatio:()=>1,
+    setScissorTest:v=>state.enabled=v,setScissor:(...v)=>state.scissor=v,
+    setClearColor:(c,a)=>{state.color=c;state.alpha=a},clear(){},
+    render(){if(fail)throw Error('synthetic render fault')}};
+  const ctx = {renderer:r,computeScissor:()=>({fx:1,fy:2,fw:3,fh:4,
+    cx:1,cy:2,cw:3,ch:4}),_needsFullClear:true,w:64,h:64,
+    mrt:{},edgeRT:{texture:{}},blurHRT:{texture:{}},smoothRT:{},
+    blurMat:{uniforms:{tSrc:{},uDir:{value:{set(){}}}}},
+    resolveMat:{uniforms:{uNear:{},uFar:{},uOpacity:{}}}};
+  let error=null;
+  try{render.call(ctx,{}, {near:.1,far:100})}catch(e){error=e.message}
+  console.log('B14', {fail,error,state,autoClear:r.autoClear});
+}
+const pull = excerpt(html, 'async function pull(starN, btn, forcedToyId = null){',
+  "/* each tier's rarity-colored");
+const fixture = 'let busy=false,lastStar,current,currentToy,currentObj;'
+  + 'const toy={id:"synthetic",tier:1},availableIds=new Set([toy.id]),'
+  + 'toyById={synthetic:toy},rollRandomToy=()=>toy,TIERS=[null,{dimCol:"",dim:0}];'
+  + 'const ensureToyLoaded=()=>{const p=Promise.reject(Error("synthetic sticker failure"));p.catch(()=>{});return p};'
+  + 'let locked=false;const starsEl={classList:{add(){locked=true},remove(){locked=false}}},'
+  + 'paint=()=>{},pressStar=()=>{},styleCapsule=()=>{},camera={position:{copy(){}}},camBase={},'
+  + 'capsule={rotation:{set(){}},position:{set(){}},scale:{setScalar(){}}},RM=true,'
+  + 'wait=async()=>{},app={classList:{add(){}}},dim={style:{}},CAPS=1,tween=async()=>{},reveal=async()=>{};';
+const observe = 'let error=null;try{await pull(1,null,"synthetic")}catch(e){error=e.message}return {busy,locked,error};';
+console.log('B16',await new Function('return (async()=>{'+fixture+pull+observe+'})()')());
+```
+
+#### Finding disposition and next phase
+
+| Workstream | Assigned findings | Acceptance |
+| --- | --- | --- |
+| C — confirmed defect resolution | B05, B14, B16, B17; B13 contract review | Failure recovery and regression fixtures; do not leave confirmed defects silently unresolved. |
+| D/F/G/H/I/E — engine, motion, accessibility, browsers, performance, components | B04, B06, B07, B08 and full-scene validation of C fixes | Real rendered output, interaction and resource tests; no claims of universal GPU or physical-device coverage. |
+| J — security and dependency management | B02, B03 | Explicit message trust boundary, media safety, synchronized Three.js dependency tests and current advisories. |
+| K/L/M/P — API, packaging, frameworks, registry | B01, B03, B10, B11 | SSR-safe import strategy, actual clean consumers, typed API, reproducibility and registry acceptance. |
+| Q/R/O — verification automation and documentation | B09, B12, B15 | B12 corrected and B15's source/asset audit implemented and passed; remaining link/parser, negative fixture and coverage expansion tracked. |
+
+Phase B's audit deliverables (inventory, architecture/semantic review, prioritized findings, source-based reproductions and exact-commit verification) are complete. The audit does not mean all findings are fixed or all possible defects discovered. Full rendered visual, security, browser, packaging and publication acceptance belongs to later phases. No source, artwork, license or release guard was changed by this acceptance entry. Phase C is next and has not begun. This documentation-only acceptance commit has separate CI; the engineering evidence above is frozen to the audited snapshot.
 
 ## Dependency policy
 
