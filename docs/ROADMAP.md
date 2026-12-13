@@ -31,11 +31,19 @@ Complete the current phase and resolve all applicable failures before beginning 
 | U — Final release verification | Clean public installs, version and checksum parity, live routes, CDN module loads, notices and documentation. Record unavailable channels and actual blockers. |
 | V — Maintenance | Daily dependency monitoring, issue triage, tested updates, regression policy, semver and follow-up release automation. |
 
-## Phase A — initial inventory and current blocker
+## Phase A — foundation acceptance
 
-Status: open. Baseline commit 04a8d9941148a92c1ff324e8d88e01bf2c0653786a1a288ef2a0633d1b77bee4 has 205 tracked blobs (5,114,389 bytes); the Git tree response is complete. Eight duplicate groups are the documented icon/favicon pair, five scene-local pop sample groups, and two rattle sample groups. Retain these until a tested migration proves their relative references remain valid. See [architecture](ARCHITECTURE.md).
+Status: accepted on engineering commit [ab66a5d](https://github.com/brajesh31-dev/HoloPull-UI/commit/ab66a5dba3951c050549c42c2e819bf05989b44790b5b39028c509454b79eebc). All four push workflows succeeded. The initial 205-file baseline had checkout failures; the pinned checkout action upgrade in PR #2 restored exact-commit verification.
 
-All four push workflows on that baseline failed during checkout because the runner could not fetch the exact commit. No source, browser or dependency tests were reached in those runs. The next commit must receive fresh exact-commit CI results; do not substitute a moving branch checkout or bypass a failing check. Phase A remains open until the relevant inventory, source, build and CI evidence is verified. No later phase has begun.
+| Gate | Verified result |
+| --- | --- |
+| [Source regression](https://github.com/brajesh31-dev/HoloPull-UI/actions/runs/49172669271) | 207 tracked files; 23 JavaScript and 10 inline syntax checks; 102 local references; 14 component and 50 sticker entries; 26/26 unit tests; 180 staged files. |
+| Dependency audits in source workflow | npm audit reported zero vulnerabilities for its audited graph; artwork smoke test and pip audit passed. |
+| [Component verification](https://github.com/brajesh31-dev/HoloPull-UI/actions/runs/49172669254) | Protocol and real browser jobs passed. |
+| [Engine lifecycle](https://github.com/brajesh31-dev/HoloPull-UI/actions/runs/49172669309) | WebGL context verification passed. |
+| [Pages build](https://github.com/brajesh31-dev/HoloPull-UI/actions/runs/49172669326) | Static build passed; public deployment intentionally skipped. |
+
+Retain the eight documented duplicate groups: icon/favicon, five scene-local pop sample groups and two rattle groups. Their existing relative paths are deliberate compatibility boundaries; no safe deletion candidate was established. See [architecture](ARCHITECTURE.md). No runtime code or assets were removed. This acceptance is scoped to Phase A and the audited commit, not exhaustive semantic correctness, future dependency upgrades or publication rights. The acceptance entry is a documentation-only follow-up; its own CI is separate. Phase B has not begun.
 
 ## Dependency policy
 
