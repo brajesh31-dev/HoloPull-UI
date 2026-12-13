@@ -269,7 +269,7 @@
   <div class="controls">
     <button class="btn mint" id="browseBtn">📁 Browse Your File</button>
     <button class="btn pink" id="againBtn" style="display:none">↻ Drop Another</button>
-    <button class="btn sound-on" id="soundBtn" aria-pressed="true">🔊 Sound</button>
+    <button class="btn sound-on" id="soundBtn" aria-label="Scene sound" aria-pressed="true">🔊 Sound</button>
   </div>
   <div class="hint" id="hintText">Drag a file over the glass to open the lid · Drop to transmute it into a gacha capsule!</div>
 </div>
@@ -278,6 +278,7 @@
 import { classifyLocalFile, acceptableDimensions, validateLocalGlb } from '../engine/media-safety.js';
 import { bindWebGLContexts, createSceneRenderer, resizeSceneRenderer } from '../engine/webgl-lifecycle.js';
 import { announceSceneReady, onSceneExit, isParentCommand, createFrameScheduler, createResourceCache, collectModelResources, disposeModelResources, exposePerformanceProbe } from '../engine/interaction.js';
+import { describeSoundControl } from '../engine/audio-control.js';
 import * as THREE from 'three';
 import {
   INK_COL, holoTime, TIERS, toonMat, InkPipeline, FxStage,
@@ -1719,6 +1720,7 @@ exposePerformanceProbe(scheduleFrame, [renderer], window, contextLifecycle);
 if (window.__hpMeasure === true) window.__hpMotion = () => ({
   reduced: motionPreference.matches, yaw: root.rotation.y, pitch: root.rotation.x
 });
+describeSoundControl(soundBtn);
 announceSceneReady('dropzone');
 </script>
 <script src="../site/detail.js"></script></body>

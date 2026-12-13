@@ -70,16 +70,17 @@
 <canvas id="gl" role="slider" aria-label="Spring Plunger power" aria-description="Arrow keys adjust power; Space or Enter launches. Preset buttons also launch." aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"></canvas>
 
 <div class="dock">
-  <button class="pill" id="statusPill" type="button" aria-live="polite">
+  <button class="pill" id="statusPill" type="button" aria-label="Hold to charge plunger">
     <span class="dot" id="dot"></span>
     <span id="statusText">PULL BACK TO CHARGE · RELEASE TO LAUNCH ★</span>
   </button>
+  <span id="plungerAnnouncement" role="status" aria-atomic="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></span>
   <div class="controls">
     <button class="chip primary" id="holdBtn" type="button">◎ Hold to Charge</button>
     <button class="chip" id="shot1Btn" type="button">Soft Shot</button>
     <button class="chip" id="shot3Btn" type="button">Mid Shot</button>
     <button class="chip" id="shot5Btn" type="button">Max Launch!</button>
-    <button class="chip on" id="soundBtn" type="button" aria-pressed="true">🔊 Sound</button>
+    <button class="chip on" id="soundBtn" aria-label="Scene sound" type="button" aria-pressed="true">🔊 Sound</button>
   </div>
   <div class="hint" id="hintText">Drag the pink knob right to compress the spring · Release to rocket through the loop · Space to charge</div>
 </div>
@@ -90,6 +91,7 @@
 <script type="module">
 import { bindWebGLContexts, createSceneRenderer, resizeSceneRenderer } from '../engine/webgl-lifecycle.js';
 import { announceSceneReady, onSceneExit, isParentCommand, normalizePower, createFrameScheduler, createResourceCache, exposePerformanceProbe, createLatestTimer } from '../engine/interaction.js';
+import { describeSoundControl } from '../engine/audio-control.js';
 import * as THREE from 'three';
 import {
   INK_COL, LIGHT, holoTime, TIERS, toonMat, InkPipeline, starShape,
@@ -944,6 +946,9 @@ function bumpPill(){
 function updateUI(){
   const pct = Math.round(pull * 100);
   canvas.setAttribute('aria-valuenow', String(pct));
+  const announcement = document.getElementById('plungerAnnouncement');
+  const message = phase === 'pulling' ? 'Charging ' + Math.floor(pct / 25) * 25 + ' percent' : phase === 'launching' ? 'Launching' : phase === 'stalling' ? 'Weak launch, returning to breech' : phase === 'anticipate' ? 'Revealing prize' : prize.active ? 'Prize: ' + (prize.cfg?.name || 'revealed') : 'Ready to charge';
+  if (announcement.textContent !== message) announcement.textContent = message;
   const tier = loadedTier;
   const T = TIERS[tier];
 
@@ -1632,6 +1637,7 @@ exposePerformanceProbe(scheduleFrame, [renderer], window, contextLifecycle);
 if (window.__hpMeasure === true) window.__hpMotion = () => ({
   reduced: motionPreference.matches, yaw: root.rotation.y, pitch: root.rotation.x
 });
+describeSoundControl(soundBtn);
 announceSceneReady('plunger');
 </script>
 <script src="../site/detail.js"></script></body>

@@ -105,9 +105,9 @@
     <div class="mstage">
       <canvas id="mc" class="mcanvas" aria-hidden="true"></canvas>
     </div>
-    <p class="sr" id="sub">Loading toys…</p>
+    <p class="sr" id="sub" role="status" aria-atomic="true">Loading toys…</p>
     <p id="pull-error" role="status" hidden>Sticker could not load. Try another pull.</p>
-    <div class="stars sr locked" id="stars" role="group" aria-label="How'd we do? Rate your order"></div>
+    <div class="stars sr locked" id="stars" role="group" aria-busy="true" aria-label="How'd we do? Rate your order"></div>
   </section>
   <div class="coll-dock">
     <div class="coll-pill" id="collPill" aria-live="polite">0 / 50 collected</div>
@@ -165,12 +165,18 @@ for (let i = 1; i <= 5; i++) {
   b.textContent = i + '★'; b.className = 'star'; b.dataset.n = i; b.setAttribute('aria-label', `Rate ${i} star${i>1?'s':''}`);
   b.addEventListener('mouseenter', () => !busy && paint(i));
   b.addEventListener('mouseleave', () => !busy && paint(0));
-  b.addEventListener('click', () => pull(i, b));
+  b.addEventListener('click', () => { if (b.getAttribute('aria-disabled') !== 'true') pull(i, b); });
   b.addEventListener('focus', () => !busy && paint(i));
   b.addEventListener('blur', () => !busy && paint(0));
   starsEl.append(b);
 }
 const starBtns = [...starsEl.children];
+function setStarsLocked(locked){
+  starsEl.classList.toggle('locked', locked);
+  starsEl.setAttribute('aria-busy', String(locked));
+  starBtns.forEach(button => button.setAttribute('aria-disabled', String(locked)));
+}
+setStarsLocked(true);
 function paint(n){ starBtns.forEach((b,k)=>b.classList.toggle('on', k < n)); paint3d(n); }
 
 /* ---------------- shared toon MRT material + supersampled clean ink pipeline ---------------- */
@@ -3063,13 +3069,13 @@ async function pull(starN, btn, forcedToyId = null){
   const T = TIERS[n];
   // Resolve the sticker before entering the opening choreography: a failed asset
   // can now leave the machine untouched and retry the cache on the next pull.
-  starsEl.classList.add('locked');
+  setStarsLocked(true);
   let loadedToy;
   try {
     loadedToy = await ensureToyLoaded(toy);
   } catch {
     if (!sceneExited) {
-      starsEl.classList.remove('locked');
+      setStarsLocked(false);
       $('pull-error').hidden = false;
       paint(0);
       btn?.focus({preventScroll:true});
@@ -3428,7 +3434,7 @@ $('again').addEventListener('click', async () => {
   glow.material.opacity = 0; crackBeam.material.uniforms.a.value = 0; impactMesh.material.uniforms.a.value = 0;
   dim.style.opacity = 0; app.classList.remove('recede');
   if (lastRevealWasNew) { collectionUpdateTimer.schedule(() => updateCollPill(true), 220); lastRevealWasNew = false; }
-  hoverN = 0; paint(0); starsEl.classList.remove('locked');
+  hoverN = 0; paint(0); setStarsLocked(false);
   starBtns[(lastStar || 1) - 1].focus({preventScroll:true});
   busy = false;
 });
@@ -3644,7 +3650,7 @@ probeAvailableToys().then(async () => {
   if (!window.__norender) warmupMainGpu();
   updateCollPill(false);
   $('sub').textContent = `Tap a star to pull from its rarity pool (${availableIds.size} toys)`;
-  if (!busy) starsEl.classList.remove('locked');
+  if (!busy) setStarsLocked(false);
   window.__ready = availableIds.size;
 });
 

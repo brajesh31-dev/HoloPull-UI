@@ -213,7 +213,7 @@
     <button class="btn" data-slot="3"><span class="btn-swatch"></span><span class="btn-lbl"></span></button>
     <button class="btn" data-slot="4"><span class="btn-swatch"></span><span class="btn-lbl"></span></button>
     <button class="btn" id="shuffleBtn" type="button" title="Restock 5 random balls">↻ Shuffle</button>
-    <button class="btn sound-on" id="soundBtn" aria-pressed="true">🔊 Sound</button>
+    <button class="btn sound-on" id="soundBtn" aria-label="Scene sound" aria-pressed="true">🔊 Sound</button>
   </div>
   <div class="hint" id="hintText">Hover glides the 2-axis gantry · Click any capsule to drop &amp; grab · Arrows / Enter / Esc supported</div>
 </div>
@@ -221,6 +221,7 @@
 <script type="module">
 import { bindWebGLContexts, createSceneRenderer, resizeSceneRenderer } from '../engine/webgl-lifecycle.js';
 import { announceSceneReady, onSceneExit, isParentCommand, createFrameScheduler, createResourceCache, exposePerformanceProbe, boundedNumber } from '../engine/interaction.js';
+import { describeSoundControl } from '../engine/audio-control.js';
 import * as THREE from 'three';
 import {
   INK_COL, holoTime, TIERS, toonMat, InkPipeline, FxStage,
@@ -848,7 +849,7 @@ function updateTriggerUI({ bump = false } = {}){
 }
 
 function updateStatusUI(){
-  slotBtnEls.forEach((b, i) => b.classList.toggle('active', i === selectedSlot));
+  slotBtnEls.forEach((b, i) => { const selected = i === selectedSlot; b.classList.toggle('active', selected); b.setAttribute('aria-pressed', String(selected)); });
 
   if (phase === 'aiming' || phase === 'dropping' || phase === 'grabbing' || phase === 'lifting'){
     const opt = OPTIONS[activeSlot >= 0 ? activeSlot : targetSlot];
@@ -1578,6 +1579,7 @@ exposePerformanceProbe(scheduleFrame, [renderer], window, contextLifecycle);
 if (window.__hpMeasure === true) window.__hpMotion = () => ({
   reduced: motionPreference.matches, yaw: root.rotation.y, pitch: root.rotation.x
 });
+describeSoundControl(soundBtn);
 announceSceneReady('claw');
 </script>
 <script src="../site/detail.js"></script></body>

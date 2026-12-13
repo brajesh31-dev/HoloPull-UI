@@ -68,10 +68,10 @@
 <meta name="robots" content="noindex, nofollow">
 </head>
 <body>
-<canvas id="gl" role="progressbar" aria-label="HoloPull Rail Loader" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"></canvas>
+<canvas id="gl" role="progressbar" aria-label="HoloPull Rail Loader" aria-describedby="hintText" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"></canvas>
 
 <div class="dock">
-  <button class="pill" id="statusPill" type="button" >
+  <button class="pill" id="statusPill" type="button" aria-label="Pause, resume or replay loading">
     <span class="dot spin" id="dot"></span>
     <span id="statusText">LOADING · 0% · 0 / 5 CAPSULES</span>
   </button>
@@ -80,7 +80,7 @@
     <button class="chip primary" id="reloadBtn" type="button">↻ Load again</button>
     <button class="chip" id="pauseBtn" type="button">❚❚ Pause</button>
     <button class="chip" id="speedBtn" type="button">⚡ Speed: 1×</button>
-    <button class="chip on" id="soundBtn" type="button" aria-pressed="true">🔊 Sound</button>
+    <button class="chip on" id="soundBtn" aria-label="Scene sound" type="button" aria-pressed="true">🔊 Sound</button>
   </div>
   <div class="hint" id="hintText">Drag along rail to scrub · Tap popped toys to inspect · Click anywhere for sound</div>
 </div>
@@ -91,6 +91,7 @@
 <script type="module">
 import { bindWebGLContexts, createSceneRenderer, resizeSceneRenderer } from '../engine/webgl-lifecycle.js';
 import { announceSceneReady, onSceneExit, isParentCommand, createFrameScheduler, createResourceCache, exposePerformanceProbe, createLatestTimer } from '../engine/interaction.js';
+import { describeSoundControl } from '../engine/audio-control.js';
 import * as THREE from 'three';
 import {
   INK_COL, LIGHT, holoTime, TIERS, toonMat, InkPipeline, roundedBox, starShape,
@@ -1538,6 +1539,7 @@ exposePerformanceProbe(scheduleFrame, [renderer], window, contextLifecycle);
 if (window.__hpMeasure === true) window.__hpMotion = () => ({
   reduced: motionPreference.matches, yaw: root.rotation.y, pitch: root.rotation.x
 });
+describeSoundControl(soundBtn);
 announceSceneReady('loader');
 </script>
 <script src="../site/detail.js"></script></body>

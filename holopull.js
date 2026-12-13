@@ -179,8 +179,13 @@ export class HoloPullElement extends HTMLElement {
     if (this._state === state && this._reason === reason) return;
     this._state = state;
     this._reason = reason;
+    const hadFrameFocus = this.shadowRoot.activeElement === this._iframe;
     this._fallback.hidden = state !== 'error';
+    if (state === 'error') {
+      this._fallback.querySelector('[role=status]').textContent = reason === 'webgl-unavailable' ? 'Demo unavailable. WebGL 2 support is required.' : reason === 'invalid-scene-base' ? 'Demo unavailable. The scene address is invalid.' : 'Demo unavailable. Try again.';
+    }
     this._iframe.hidden = state === 'error';
+    if (state === 'error' && hadFrameFocus) this._fallback.querySelector('button').focus();
     this.setAttribute('aria-busy', state === 'loading' ? 'true' : 'false');
     this.dispatchEvent(new CustomEvent('holopull-state', {
       detail: { component: this._meta?.slug, state, reason }, bubbles: true, composed: true
