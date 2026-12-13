@@ -213,7 +213,16 @@ Engine recovery test corrections replaced the final-pass draw counter with actua
 
 ## Phase E — component functionality
 
-Status: implementation in progress; exact-commit verification required. Phase D's final acceptance commit e442345 passed all four workflows before this work began.
+Status: accepted on engineering commit [a57b715](https://github.com/brajesh31-dev/HoloPull-UI/commit/a57b715e60583b591043d806b382fb3d014b8620c2bfdf5dc289d4e5f300a53e). All four exact-commit workflows passed. Phase D's final acceptance commit e442345 passed all four workflows before this work began.
+
+| Gate | Evidence |
+| --- | --- |
+| [Source regression](https://github.com/brajesh31-dev/HoloPull-UI/actions/runs/49178329230) | Source, unit, asset, build and dependency regression checks passed. |
+| [Component verification](https://github.com/brajesh31-dev/HoloPull-UI/actions/runs/49178329237) | Both protocol and real Chromium jobs passed. All 14 real components passed; all 14 wrapper pairs passed independent-state and reconnect checks (six WebGL protocol doubles and eight real CSS controls). The real tests exercised Star Pull asset failure/retry and repeated pull, Toggle duplicate suppression, Dropzone synthetic local-file reveal/reset/repeat, Claw bounded selection/shuffle/reselection, Loader completion/replay, and Plunger weak-shot rollback, duplicate-launch suppression and successful replay. The gallery, six stage deep links, normal-motion piston and narrow viewport checks passed. |
+| [Engine lifecycle](https://github.com/brajesh31-dev/HoloPull-UI/actions/runs/49178329285) | Existing engine lifecycle and real-scene recovery regression workflow passed. |
+| [Static Pages build](https://github.com/brajesh31-dev/HoloPull-UI/actions/runs/49178329277) | Build passed; public deployment intentionally skipped. |
+
+Phase E's scoped component functionality gate is complete. The Claw stale-reveal guard is source-reviewed and exercised by ordinary shuffle/reselection; the suite does not force a delayed texture response at precisely that race boundary. Independent-instance checks for the six WebGL wrappers use protocol doubles, not simultaneous real GPU scenes. Existing catalog size remains 14; no unrelated components were added. Full normal-motion visual comparison, assistive technology, browser matrix and physical GPU testing remain later gates. This acceptance entry is documentation-only and has separate CI. Phase F has not begun.
 
 - Keep all 14 existing components and their original artwork and choreography. Expand functionality where useful rather than inventing unrelated components.
 - Add Claw selectSlot(slot), a bounded public selection command using the existing grab sequence, and protect a new selection from a delayed sticker load belonging to an old reveal or shuffle.
