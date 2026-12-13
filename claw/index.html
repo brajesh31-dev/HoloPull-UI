@@ -320,9 +320,9 @@ function makeGlassPaneMat({ tint = '#cbeeff', baseAlpha = 0.11, rimBoost = 0.72,
       void main(){
         // Subtle glossy diagonal specular reflection bands + delicate top-edge glass bevel!
         float d1 = abs((vUv.x * 0.78 + vUv.y * 0.56) - 0.62);
-        float s1 = smoothstep(0.095, 0.045, d1) * uSpec;
+        float s1 = (1.0 - smoothstep(0.045, 0.095, d1)) * uSpec;
         float d2 = abs((vUv.x * 0.78 + vUv.y * 0.56) - 0.80);
-        float s2 = smoothstep(0.042, 0.018, d2) * uSpec * 0.62;
+        float s2 = (1.0 - smoothstep(0.018, 0.042, d2)) * uSpec * 0.62;
         float topShine = smoothstep(0.94, 0.995, vUv.y) * 0.52 * uRim;
         float edgeV = smoothstep(0.978, 0.996, vUv.y) * uRim * 0.72;
         float fres = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 1.7) * 0.14;

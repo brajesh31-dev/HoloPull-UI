@@ -171,3 +171,49 @@ export function exposePerformanceProbe(schedule, renderers, sceneWindow = window
     }))
   });
 }
+
+/** Own a single delayed callback; replacement and cancellation invalidate stale work. */
+export function createLatestTimer(request = (fn, ms) => setTimeout(fn, ms), cancel = id => clearTimeout(id)){
+  let pending = null, generation = 0;
+  function clear(){
+    generation++;
+    if (pending !== null) cancel(pending);
+    pending = null;
+  }
+  return {
+    clear,
+    schedule(fn, ms){
+      clear();
+      const token = generation;
+      pending = request(() => {
+        if (token !== generation) return;
+        pending = null;
+        generation++;
+        fn();
+      }, ms);
+    }
+  };
+}
+
+/** Preserve caller state across a multipass render, including exceptions. */
+export function captureRendererState(renderer, color, scissor){
+  renderer.getClearColor(color);
+  renderer.getScissor(scissor);
+  const alpha = renderer.getClearAlpha();
+  const scissorTest = renderer.getScissorTest();
+  const target = renderer.getRenderTarget();
+  const face = renderer.getActiveCubeFace?.() ?? 0;
+  const mip = renderer.getActiveMipmapLevel?.() ?? 0;
+  const autoClear = renderer.autoClear;
+  return () => {
+    try {
+      renderer.setClearColor(color, alpha);
+      renderer.setScissor(scissor);
+      renderer.setScissorTest(scissorTest);
+      // Rebinding after restoring global scissor preserves target-local viewport/scissor.
+      renderer.setRenderTarget(target, face, mip);
+    } finally {
+      renderer.autoClear = autoClear;
+    }
+  };
+}

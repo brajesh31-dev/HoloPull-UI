@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createFrameScheduler, createResourceCache, onSceneExit, collectModelResources, disposeModelResources } from '../engine/interaction.js';
+import { createFrameScheduler, createResourceCache, onSceneExit, collectModelResources, disposeModelResources, createLatestTimer, captureRendererState } from '../engine/interaction.js';
 import { bindWebGLContexts } from '../engine/webgl-lifecycle.js';
 import { prefetchAudioFiles, decodeLiveAudioFiles, liveAudioOutput, releaseLiveAudio, setMuted } from '../engine/audio-control.js';
 
@@ -112,4 +112,43 @@ test('live audio mute and release close only owned contexts',async()=>{
   setMuted(false);assert.equal(gain.gain.value,1);
   releaseLiveAudio();releaseLiveAudio();
   assert.equal(closed,1);assert.equal(disconnected,1);
+});
+
+
+test('latest timer ignores replaced and canceled callbacks, even if delivered late',()=>{
+  let id=0;
+  const callbacks=new Map(), canceled=[], seen=[];
+  const timer=createLatestTimer(fn=>{callbacks.set(++id,fn);return id;}, n=>canceled.push(n));
+  timer.schedule(()=>seen.push('old'),340);
+  timer.schedule(()=>seen.push('new'),340);
+  callbacks.get(1)();
+  assert.deepEqual(seen,[]);
+  callbacks.get(2)(); callbacks.get(2)();
+  assert.deepEqual(seen,['new']);
+  timer.schedule(()=>seen.push('disposed'),340);
+  timer.clear(); timer.clear(); callbacks.get(3)();
+  assert.deepEqual(seen,['new']); assert.deepEqual(canceled,[1,3]);
+});
+
+test('renderer state restores clear color, alpha, scissor, target, face and mip on success and exception',()=>{
+  for (const fail of [false,true]){
+    const state={color:123,alpha:.6,scissor:[2,3,4,5],enabled:true,target:'caller',face:4,mip:2};
+    const r={autoClear:true,getClearColor:c=>c.value=state.color,getClearAlpha:()=>state.alpha,
+      getScissor:s=>s.value=[...state.scissor],getScissorTest:()=>state.enabled,
+      getRenderTarget:()=>state.target,getActiveCubeFace:()=>state.face,getActiveMipmapLevel:()=>state.mip,
+      setClearColor:(c,a)=>{state.color=c.value;state.alpha=a;},
+      setScissor:s=>state.scissor=[...s.value],setScissorTest:v=>state.enabled=v,
+      setRenderTarget:(t,f,m)=>{state.target=t;state.face=f;state.mip=m;}};
+    const initial=structuredClone(state);
+    const render=()=>{
+      const restore=captureRendererState(r,{},{});
+      try {
+        Object.assign(state,{color:0,alpha:0,scissor:[1,1,8,8],enabled:false,target:'scratch',face:0,mip:0});
+        r.autoClear=false;
+        if(fail)throw Error('synthetic render fault');
+      } finally {restore();}
+    };
+    if(fail)assert.throws(render,/synthetic render fault/);else render();
+    assert.deepEqual(state,initial);assert.equal(r.autoClear,true);
+  }
 });

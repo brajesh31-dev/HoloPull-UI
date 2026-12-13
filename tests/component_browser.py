@@ -175,6 +175,21 @@ def run_component(browser, tag, meta):
                 assert frame.get_by_role("slider",name="Spring Plunger power").is_visible()
             elif slug == "star-pull":
                 assert frame.get_by_role("group",name="How'd we do? Rate your order").count() == 1
+                scene = page.frames[-1]
+                scene.wait_for_function("window.__ready > 0", timeout=30000)
+                chosen = scene.evaluate("window.__catalog[window.__catalog.length-1].id")
+                sticker_url = BASE + "/stickers/" + chosen + ".webp"
+                context.route(sticker_url, lambda route: route.abort())
+                scene.evaluate("id=>window.__pullToy(id)", chosen)
+                assert frame.locator("#pull-error").is_visible()
+                assert not frame.locator("#stars").evaluate("e=>e.classList.contains('locked')")
+                assert page.evaluate("events.length") == 0
+                context.unroute(sticker_url)
+                scene.evaluate("id=>window.__pullToy(id)", chosen)
+                page.wait_for_function("el.lastDetail?.id===" + json.dumps(chosen), timeout=30000)
+                assert not frame.locator("#pull-error").is_visible()
+                assert page.evaluate("events.length") == 1
+                print("Star Pull failed asset recovery and successful retry passed",flush=True)
             page.wait_for_timeout(200)
         # Check failure, rejection, retry and disconnect for the protocol doubles and CSS controls.
         if not REAL or slug in CSS:

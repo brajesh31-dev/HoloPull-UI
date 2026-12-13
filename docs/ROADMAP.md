@@ -172,6 +172,17 @@ console.log('B16',await new Function('return (async()=>{'+fixture+pull+observe+'
 
 Phase B's audit deliverables (inventory, architecture/semantic review, prioritized findings, source-based reproductions and exact-commit verification) are complete. The audit does not mean all findings are fixed or all possible defects discovered. Full rendered visual, security, browser, packaging and publication acceptance belongs to later phases. No source, artwork, license or release guard was changed by this acceptance entry. Phase C is next and has not begun. This documentation-only acceptance commit has separate CI; the engineering evidence above is frozen to the audited snapshot.
 
+## Phase C — defect resolution and code quality
+
+Status: implementation in progress; exact-commit verification required.
+
+- B05: reusable generation-scoped latest-timer owner; Toggle cancels outdated pill and capsule-close callbacks on new input and exit; Star Pull owns hint and collection timers and clears them on exit.
+- B14: both shared and Star Pull multipass renderers restore incoming clear color/alpha, global scissor rectangle/test, target face/mip and autoClear in finally, including render exceptions. Renderer-state unit fixture added.
+- B16: Star Pull resolves the selected sticker before entering the opening sequence. A rejected asset leaves the machine unlocked, announces a retryable error, and emits no success event. A startup preload failure does not lock the scene. Existing animation choreography is preserved after successful load; a cold pull may wait for its asset before animation starts. Browser fault-injection regression attempts a real failed request followed by retry.
+- B17: reversed literal and identified expression-bound smoothstep calls in shared engine, Star Pull, Dropzone and Claw converted to explicit inverse ascending ramps. No palette, timing, geometry or asset replacement.
+- B13: preserve existing randomized rarity; removed ignored file-tier computation. File format still controls preview classification, not reward rarity.
+- Runtime changes are limited to these identified defects. No publication guards or licenses changed. Unit and real Chromium regression checks must pass; full GPU/browser visual comparison and other findings stay assigned to their previously defined later phases.
+
 ## Dependency policy
 
 Track GitHub Actions, the root npm manifest, tools/dependencies/package.json (Three.js), and the tools Python requirements. Dependabot configuration enables bounded daily update PRs, not automatic merges. Verify repository-level alert and security-update settings separately. Three.js is a browser runtime dependency even though the root manifest has no npm dependencies. Its import maps, audit manifest and version-drift checks must be synchronized for an upgrade. Test real rendering, not just syntax. Audit actual resolved dependency trees and browser/artwork tooling in isolated environments. Preserve exact pins and never expose secrets or weaken CI.

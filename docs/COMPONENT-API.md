@@ -24,3 +24,7 @@ The wrapper validates frame origin, source, component identity and session; sema
 The browser workflow checks all fourteen wrappers, including independent protocol doubles for the six WebGL components, and actual CSS controls. A separate matrix job initializes all fourteen real scenes with local Three.js and external network access blocked. It checks scene readiness, selected accessibility targets and a subset of real interactions; it does not establish complete animation behavior, screen-reader compatibility, GPU coverage, or exhaustive cross-browser conformance. No test artifacts or existing media are published.
 
 The six independent mechanical additions use local CSS geometry and native inputs or buttons, without WebGL, external media or audio. Values are bounded to their control's domain; vault events additionally include locked (boolean). Reduced-motion preferences remove transitions. Original scenes and publication guards are unchanged.
+
+## Failure and rarity behavior
+
+Star Pull loads the selected sticker before its opening animation begins. A failed asset request leaves the control available, shows a retry message and emits no successful pull event. Retrying can load the asset again. Dropzone reward rarity is randomized independently of local file name, size and format; media classification controls the preview kind.

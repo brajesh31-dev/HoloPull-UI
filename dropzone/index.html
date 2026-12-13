@@ -579,7 +579,7 @@ const STANDEE_FRAG = /* glsl */`
       float innerA = 1.0 - smoothstep(-fw, fw, d + 0.015);
       vec2 vidUv = clamp((vUv - vec2(0.11, 0.17)) / vec2(0.78, 0.66), 0.0, 1.0);
       vec3 vid = texture(uTex, vidUv).rgb;
-      float sheen = smoothstep(0.08, 0.0, abs((vUv.x + vUv.y * 0.7) - (0.85 + sin(uTime * 1.4) * 0.25))) * 0.22;
+      float sheen = (1.0 - smoothstep(0.0, 0.08, abs((vUv.x + vUv.y * 0.7) - (0.85 + sin(uTime * 1.4) * 0.25)))) * 0.22;
       vec3 col = mix(vec3(0.239, 0.141, 0.439), vec3(1.0, 0.973, 0.933), frameA);
       col = mix(col, linearToSRGB(vid) + sheen, innerA);
       fragColor = vec4(col, outA);
@@ -588,7 +588,7 @@ const STANDEE_FRAG = /* glsl */`
     vec4 s = texture(uTex, vUv);
     if (s.a < 0.02) discard;
     vec3 col = linearToSRGB(s.rgb);
-    float band = smoothstep(0.16, 0.0, abs((vUv.x * 0.9 + vUv.y * 0.6) - fract(uTime * 0.35 + 0.2) * 1.8));
+    float band = (1.0 - smoothstep(0.0, 0.16, abs((vUv.x * 0.9 + vUv.y * 0.6) - fract(uTime * 0.35 + 0.2) * 1.8)));
     if (uHolo > 0.5){
       col = mix(col, rainbow(vUv.x * 1.2 + vUv.y * 0.8 + uTime * 0.6), band * 0.32);
     } else {
@@ -942,15 +942,6 @@ function fmtBytes(b){
   if (b >= 1e3) return Math.round(b / 1e3) + ' KB';
   return b + ' B';
 }
-function tierForFile(name, bytes = 0){
-  const ext = (name.split('.').pop() || '').toLowerCase();
-  if (['glb', 'gltf', 'mp4', 'webm', 'mov'].includes(ext) || bytes > 8e6) return 5;
-  if (['mp3', 'wav', 'psd', 'fig', 'zip'].includes(ext) || bytes > 3e6) return 4;
-  if (['png', 'webp', 'svg', 'gif'].includes(ext)) return 3;
-  if (['jpg', 'jpeg', 'pdf', 'json'].includes(ext)) return 2;
-  return 1;
-}
-
 function cleanupCustomMedia(){
   standeeMesh.visible = false;
   if (curItem?.standeeTex) curItem.standeeTex.dispose();
@@ -1058,6 +1049,7 @@ function startFileDrop(spec){
   const item = {
     name: spec.name,
     size: spec.size || '1.2 MB',
+    // Rarity is a random reward independent of file name, format or byte size.
     tier: rollTier(),
     kind: spec.kind || 'mascot',
     subtitle: '',
@@ -1198,7 +1190,7 @@ function handleRealFile(file){
   const kind = classifyLocalFile(file);
   startFileDrop({
     name: file.name, size: fmtBytes(file.size), bytes: file.size,
-    tier: tierForFile(file.name, file.size), kind, file,
+    kind, file,
   });
 }
 

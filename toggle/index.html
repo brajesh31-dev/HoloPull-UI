@@ -59,7 +59,7 @@
 </script>
 <script type="module">
 import { bindWebGLContexts } from '../engine/webgl-lifecycle.js';
-import { announceSceneReady, onSceneExit, isParentCommand, createFrameScheduler, createResourceCache, exposePerformanceProbe } from '../engine/interaction.js';
+import { announceSceneReady, onSceneExit, isParentCommand, createFrameScheduler, createResourceCache, exposePerformanceProbe, createLatestTimer } from '../engine/interaction.js';
 import * as THREE from 'three';
 import {
   INK_COL, holoTime, TIERS, toonMat, InkPipeline, roundedBox, makeSplitCapsule,
@@ -157,6 +157,7 @@ const toyResources = createResourceCache({
 });
 let activeToyIdx = -1;
 let toggleGeneration = 0;
+const pillTimer = createLatestTimer(), closeTimer = createLatestTimer();
 function ensureToy(idx){
   const t = TOYS[(idx + TOYS.length) % TOYS.length];
   return toyResources.load(t.id, () => loadHoloSticker(t.id, { basePath: '../stickers', size: t.size, tier: t.tier, renderer }));
@@ -196,12 +197,14 @@ function updatePill(){
     statusPill.style.background = '#ffffff';
   }
   statusPill.classList.add('bump');
-  setTimeout(() => statusPill.classList.remove('bump'), 340);
+  pillTimer.schedule(() => statusPill.classList.remove('bump'), 340);
 }
 
 async function setOn(next, forcedIdx = null){
   if (next === isOn && forcedIdx === null) return;
   const generation = ++toggleGeneration;
+  closeTimer.clear(); pillTimer.clear();
+  statusPill.classList.remove('bump');
   isOn = next;
   if (isOn){
     if (forcedIdx !== null) activeToyIdx = forcedIdx % TOYS.length;
@@ -244,7 +247,7 @@ async function setOn(next, forcedIdx = null){
     openVel = -11.0;
     toyPopVel = -12.0;
     fx.burst(fx.smoke, 9, { origin: [X_ON, 0.1, 0.7], speed: 2.3, colors: ['#e6deff','#ffffff'], up: 0.35, life: 0.62, size: 0.68, ringR: 0.18 });
-    setTimeout(() => { if (!isOn) styleSplitCapsule(cap, TOYS[pendingToyIdx].tier, { splitPids: false }); }, 340);
+    closeTimer.schedule(() => { if (generation === toggleGeneration && !isOn) styleSplitCapsule(cap, TOYS[pendingToyIdx].tier, { splitPids: false }); }, 340);
   }
   updatePill();
   const active = TOYS[Math.max(0, activeToyIdx)];
@@ -424,6 +427,7 @@ onSceneExit(() => {
   contextLifecycle.dispose();
   scheduleFrame.dispose();
   toggleGeneration++;
+  closeTimer.clear(); pillTimer.clear();
   toyResources.dispose();
   for (const id of Object.keys(toySprites)) delete toySprites[id];
   isCanvasActive.dispose();
