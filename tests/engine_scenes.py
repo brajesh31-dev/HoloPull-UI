@@ -125,6 +125,10 @@ def check_scene(browser, slug):
         page.wait_for_function("window.__hpReadMetrics && __hpReadMetrics().scheduler.callbacks >= 3 && __hpReadMetrics().renderers.some(r=>r.frame>0)",timeout=60000)
         if slug == "star-pull":
             page.wait_for_function("window.__ready > 0",timeout=60000)
+            # Star Pull intentionally skips the idle hero canvas, and freezes the
+            # machine behind the prize unless the tray capsule is visible.
+            # Use its existing deterministic scene controls to activate both.
+            page.evaluate("()=>{window.__showCapsule(3,false);window.__showTrayBall(3);}")
         result = page.evaluate("""async slug => {
           const read=()=>window.__hpReadMetrics();
           const initial=read();
@@ -147,7 +151,8 @@ def check_scene(browser, slug):
             const timer=setTimeout(()=>reject(Error(name+' timeout')),20000);
             canvas.addEventListener(name,()=>{clearTimeout(timer);resolve();},{once:true});
           });
-          await until(()=>draws().every(n=>n>0));
+          const started=draws();
+          await until(()=>draws().every((n,i)=>n>started[i]));
           for(let cycle=0;cycle<2;cycle++){
             for(const {canvas,ext} of contexts){
               const lost=event(canvas,'webglcontextlost');ext.loseContext();await lost;
