@@ -194,7 +194,16 @@ Phase C's scoped implementation and regression gates are complete. Full visual c
 
 ## Phase D — shared WebGL engine
 
-Status: implementation committed only after source review; exact-commit CI acceptance pending.
+Status: accepted on engineering commit [6ed082f](https://github.com/brajesh31-dev/HoloPull-UI/commit/6ed082f19119a47adf2eb550e6b58a90b812f7bc965eb1b79e5f2f1dad123f02). All four exact-commit workflows passed.
+
+| Gate | Evidence |
+| --- | --- |
+| [Source regression](https://github.com/brajesh31-dev/HoloPull-UI/actions/runs/49177444237) | 31/31 unit tests, source and asset audit, build and dependency checks passed. |
+| [Component verification](https://github.com/brajesh31-dev/HoloPull-UI/actions/runs/49177444226) | Protocol and real component jobs passed across all 14 components. |
+| [Engine lifecycle](https://github.com/brajesh31-dev/HoloPull-UI/actions/runs/49177444259) | Synthetic WebGL2 loss/restoration; stable shader pixel output before and after resize; two recovery cycles for each of seven contexts in six real scenes; scheduler pause, restoration, draw submission and disposal gates; explicit unsupported-WebGL wrapper and standalone fallback passed. |
+| [Pages build](https://github.com/brajesh31-dev/HoloPull-UI/actions/runs/49177444284) | Static build passed; public deployment intentionally skipped. |
+
+Engine recovery test corrections replaced the final-pass draw counter with actual nonempty WebGL draw submissions, and activated both Star Pull rendering surfaces with existing deterministic scene controls. Both contexts had to submit new draws after restoration; no recovery gate was removed. The shared synthetic shader produced 2,104 occupied pixels in both initial draws and 1,932 after resizing, with an unchanged center RGBA of [255,82,104,255]. All six scenes reported scheduler disposal. The tests use local pinned Three.js and software-rendered Chromium, not a physical-GPU benchmark or a cross-browser visual-fidelity certification. These wider gates remain assigned to subsequent phases. No source assets, release guards, or licenses were changed by this documentation-only acceptance. Phase E is next and has not begun.
 
 - Bound drawing buffers to the existing preferred DPR, 4096-pixel maximum dimension, 8,388,608-pixel area and device texture/renderbuffer/viewport limits. Avoid unchanged drawing-buffer reallocations. Both ink implementations retain their existing supersampling settings and honor hardware dimension limits.
 - Consume scheduler callbacks once, expose opt-in pause/context/size diagnostics, remove resize listeners on permanent scene exit, and explicitly invalidate shared dirty-region history on context restoration. Preserve the existing full-clear Star Pull pipeline.
