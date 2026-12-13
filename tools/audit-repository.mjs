@@ -26,7 +26,9 @@ for (const entry of index) assert.match(entry,/^100(?:644|755) [0-9a-f]+ 0\t/,'U
 const json = p => JSON.parse(readFileSync(join(root,p),'utf8'));
 const registry = json('registry.json');
 const pkg = json('package.json');
-assert.equal(pkg.private,true,'Publication guard must remain active');
+assert.equal(pkg.private,true,'Package publication guard must remain active');
+assert.ok(pkg.files.includes('THIRD-PARTY-NOTICES.txt'),'Distribution notice must be staged');
+assert.ok(readFileSync(join(root,'THIRD-PARTY-NOTICES.txt'),'utf8').includes('The above copyright notice and this permission notice shall be included'),'Required MIT notice missing');
 const temp = mkdtempSync(join(tmpdir(),'hp-audit-'));
 const digestGroups = new Map(), hosts = new Map(), versions = new Set();
 let js = 0, inline = 0, html = 0, refs = 0;

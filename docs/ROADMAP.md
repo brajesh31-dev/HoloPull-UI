@@ -4,7 +4,7 @@ Target: HoloPull-UI only. Initial baseline: 14 browser components (six WebGL sce
 
 ## Sequential acceptance policy
 
-Complete the current phase and resolve all applicable failures before beginning the next phase. Record exact commit, commands, CI outcomes and limitations. Pending checks are not passes. A verified milestone is not a guarantee of exhaustive correctness. Preserve the package private guard, existing notices and disabled public deployment until distribution rights and release authorization are established. Do not use a push to main as permission to publish.
+Complete the current phase and resolve all applicable failures before beginning the next phase. Record exact commit, commands, CI outcomes and limitations. Pending checks are not passes. A verified milestone is not a guarantee of exhaustive correctness. Preserve the package private guard and applicable notices. Pages showcase publication is separately authorized below and must use the explicit deployment workflow condition; an ordinary push to main is not permission to publish.
 
 | Phase | Work and exit gate |
 | --- | --- |
@@ -259,7 +259,7 @@ Status: implementation in progress; exact-commit verification required.
 - Name gallery actions by component; restore focus when filtering hides a focused card; expose specific fallback reasons and preserve focus when a focused iframe fails.
 - Extend actual browser tests for control names, keyboard sound toggles, focus outlines, master mute description and selected-state announcements. Keep existing keyboard, reduced-motion, replay and error handling coverage.
 - Scope: automated targeted accessibility checks do not certify WCAG conformance, color contrast of every rendered shader state, screen-reader behavior or physical assistive technology. Full contrast review and broader verification remain explicit work.
-- Pages builds remain enabled; public deploy remains disabled pending the roadmap's distribution-rights clearance. No asset or license changes.
+- Pages builds remain enabled. See the subsequent Pages-only authorization and notice-preservation entry; this does not accept Phase G or authorize package release.
 
 ## Dependency policy
 
@@ -267,4 +267,8 @@ Track GitHub Actions, the root npm manifest, tools/dependencies/package.json (Th
 
 ## Distribution constraints
 
-The current package version is 1.2.0 and private; the Pages deploy job is disabled. Neither a version in package.json nor a local build constitutes a public release. Review distribution rights and preserve all applicable third-party terms before any publication. Do not remove release safeguards to make a test pass. npm first publication and trusted publisher registration may require an authorized account action; do not advertise CDN or registry paths before verification.
+The current package version is 1.2.0 and private; Pages deployment is separately enabled only on explicit authorization. Neither a version in package.json nor a local build constitutes a public release. Review distribution rights and preserve all applicable third-party terms before any publication. Do not remove release safeguards to make a test pass. npm first publication and trusted publisher registration may require an authorized account action; do not advertise CDN or registry paths before verification.
+
+## Pages-only publication authorization
+
+The maintainer confirmed distribution rights and expressly requested GitHub Pages deployment on December 14, 2026. A pinned comparison found substantial shared engine source with Capsule Club, whose scoped MIT LICENSE expressly permits redistribution of its code and assets subject to retention of the notice. Include its full notice in THIRD-PARTY-NOTICES.txt and stage it alongside the existing HoloPull LICENSE. Do not claim independent authorship is established. Enable deployment only for an explicit authorized commit or manual dispatch, and require the foundation checks and staged-notice comparison before uploading. Existing media is unchanged. This is Pages-only permission; npm, GitHub Packages, and release publication remain outside this authorization. Phase G acceptance remains dependent on its own CI.

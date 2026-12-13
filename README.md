@@ -22,8 +22,8 @@ Open http://127.0.0.1:8080/. No npm installation is required. The WebGL scenes n
 
 Run `npm run check:foundation` for the static source audit and regression tests. See [repository foundation and dependencies](docs/ARCHITECTURE.md).
 
-Run `npm run build` to stage the static site locally using `build.mjs`. GitHub Pages deployment is disabled.
+Run `npm run build` to stage the static site locally using `build.mjs`. GitHub Pages showcase deployments require an explicitly authorized deployment commit or manual workflow dispatch. Package publication remains disabled.
 
 ## License
 
-[MIT License](LICENSE)
+[MIT License](LICENSE) · [Applicable distribution notices](THIRD-PARTY-NOTICES.txt)
