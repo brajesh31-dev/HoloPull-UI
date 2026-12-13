@@ -250,6 +250,17 @@ The Phase E-to-F comparison contains 11 changed source/test/documentation files,
 - Add a normal-motion real Chromium matrix job for all 14 components, retaining both existing test jobs. Sample actual root pose across a live media preference change in six WebGL scenes, and capture initial/completed rendered PNG evidence for every component. Frame hashes and dimensions are logged; no artwork or screenshots are uploaded.
 - Existing asset decode, catalog parity, audio container validation, engine recovery and replay tests remain required. Automated capture evidence does not establish human-reviewed pixel fidelity, audio perception or physical-device coverage. No release or distribution changes.
 
+## Phase G — accessibility
+
+Status: implementation in progress; exact-commit verification required.
+
+- Expose Star Pull loading and busy state to assistive technology; ignore activation of locked rating controls. Preserve result and return focus behavior.
+- Use stable accessible names for scene sound and action buttons. Distinguish each scene's local sound preference from the host mute override without changing the audio engine. Expose Claw selected slot via pressed state, and separate Plunger progress announcements from its interactive charge button.
+- Name gallery actions by component; restore focus when filtering hides a focused card; expose specific fallback reasons and preserve focus when a focused iframe fails.
+- Extend actual browser tests for control names, keyboard sound toggles, focus outlines, master mute description and selected-state announcements. Keep existing keyboard, reduced-motion, replay and error handling coverage.
+- Scope: automated targeted accessibility checks do not certify WCAG conformance, color contrast of every rendered shader state, screen-reader behavior or physical assistive technology. Full contrast review and broader verification remain explicit work.
+- Pages builds remain enabled; public deploy remains disabled pending the roadmap's distribution-rights clearance. No asset or license changes.
+
 ## Dependency policy
 
 Track GitHub Actions, the root npm manifest, tools/dependencies/package.json (Three.js), and the tools Python requirements. Dependabot configuration enables bounded daily update PRs, not automatic merges. Verify repository-level alert and security-update settings separately. Three.js is a browser runtime dependency even though the root manifest has no npm dependencies. Its import maps, audit manifest and version-drift checks must be synchronized for an upgrade. Test real rendering, not just syntax. Audit actual resolved dependency trees and browser/artwork tooling in isolated environments. Preserve exact pins and never expose secrets or weaken CI.

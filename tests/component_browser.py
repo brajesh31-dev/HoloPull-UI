@@ -119,6 +119,25 @@ def run_component(browser, tag, meta):
         page.evaluate("async()=>{await el.whenReady({timeout:30000});}")
         assert page.evaluate("el.ready && el.getAttribute('aria-busy')==='false'")
         frame = page.frame_locator("iframe")
+        if REAL:
+            scene_a11y = page.frames[-1]
+            focusables = scene_a11y.evaluate("""()=>Array.from(document.querySelectorAll('button,input:not([type=hidden]),[tabindex="0"]')).filter(e=>!e.disabled&&!e.closest('[inert]')&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden').map(e=>({name:e.getAttribute('aria-label')||e.labels?.[0]?.textContent||e.textContent||e.getAttribute('aria-labelledby')||'',tag:e.tagName,id:e.id}))""")
+            assert focusables and all(x["name"].strip() for x in focusables), (slug,focusables)
+            if slug in ("dropzone","claw","loader","plunger"):
+                sound = frame.get_by_role("button",name="Scene sound",exact=True)
+                assert sound.get_attribute("aria-pressed") == "true"
+                assert "embedding page" in sound.get_attribute("aria-description")
+                sound.focus()
+                sound.press("Space")
+                assert sound.get_attribute("aria-pressed") == "false"
+                assert sound.evaluate("e=>getComputedStyle(e).outlineStyle!=='none'")
+                sound.press("Space")
+                assert sound.get_attribute("aria-pressed") == "true"
+                page.evaluate("el.setMuted(false)")
+                scene_a11y.wait_for_function("!document.getElementById('soundBtn').getAttribute('aria-description').includes('embedding page')")
+                page.evaluate("el.setMuted(true)")
+                scene_a11y.wait_for_function("document.getElementById('soundBtn').getAttribute('aria-description').includes('embedding page')")
+            print("Accessibility names and local/master sound state passed:",slug,flush=True)
         if MOTION:
             if slug not in CSS:
                 scene = page.frames[-1]
@@ -222,11 +241,13 @@ def run_component(browser, tag, meta):
                 assert page.evaluate("el.selectSlot(99)") is True
                 page.wait_for_function("events.length===1 && el.lastDetail?.slot===4",timeout=90000)
                 assert page.evaluate("typeof el.lastDetail.id==='string' && el.lastDetail.tier>=1 && el.lastDetail.tier<=5")
+                assert frame.locator('button[data-slot="4"]').get_attribute("aria-pressed") == "true"
                 assert page.evaluate("el.shuffle()") is True
                 scene.wait_for_function("__state().phase==='idle' && __state().selectedSlot===-1 && !__state().prizeActive")
                 assert page.evaluate("events.length") == 1
                 assert page.evaluate("el.selectSlot('invalid')") is True
                 page.wait_for_function("events.length===2 && el.lastDetail?.slot===0",timeout=90000)
+                assert frame.locator('button[data-slot="0"]').get_attribute("aria-pressed") == "true"
             elif slug == "loader":
                 assert frame.get_by_role("progressbar").get_attribute("aria-valuemin") == "0"
                 assert page.evaluate("()=>{events.length=0;nativeEvents.length=0;return el.reload();}") is True
@@ -240,6 +261,7 @@ def run_component(browser, tag, meta):
                 scene.wait_for_function("__state().phase==='stalling'")
                 scene.wait_for_function("__state().phase==='ready'")
                 assert page.evaluate("events.length") == 0
+                assert frame.locator("#plungerAnnouncement").text_content() == "Ready to charge"
                 assert page.evaluate("()=>el.launch(99)&&el.launch(-2)") is True
                 page.wait_for_function("events.length===1 && el.lastDetail?.power===1",timeout=90000)
                 scene.wait_for_function("__state().phase==='ready' && !__state().breechReloadPending")
