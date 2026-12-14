@@ -13,6 +13,10 @@
 
 [Live gallery](https://brajesh31-dev.github.io/HoloPull-UI/) · [Documentation](docs/README.md) · [Releases](https://github.com/brajesh31-dev/HoloPull-UI/releases) · [Release status](docs/RELEASE-BLOCKERS.md)
 
+**Latest stable: [v1.2.0](https://github.com/brajesh31-dev/HoloPull-UI/releases/tag/v1.2.0).** [Open the fourteen-control gallery](https://brajesh31-dev.github.io/HoloPull-UI/) or [download a verified archive](https://brajesh31-dev.github.io/HoloPull-UI/downloads/1.2.0/).
+
+[Quick start](#quick-start) · [Component catalog](#component-catalog) · [Architecture](#architecture) · [Distribution](#distribution) · [Development](#development-and-quality) · [Project resources](#project-resources)
+
 ## Overview
 
 HoloPull UI provides fourteen browser-native custom elements: six WebGL scenes and eight CSS controls. The library combines mechanical interactions, animated feedback, a shared engine, sticker artwork and sound controls with a reusable custom-element API. The CSS controls do not require WebGL. The 3D scenes require WebGL 2 with floating-point rendering and load Three.js 0.187.0 through jsDelivr. Some scenes optionally request Google Fonts.
@@ -81,16 +85,15 @@ The wrapper exposes custom elements and typed events; scene pages contain render
 
 ## Distribution
 
-The current source candidate is **1.2.0**. The source package is private; local archives are supported and public registry installation is conditional on verified publication.
+The source manifest remains private. Install the published release tarball locally, or use the separate GitHub package.
 
-| Method | Details |
+| Channel | What you can use |
 | --- | --- |
-| Source / Pages | Clone the repository or use the development gallery |
-| ZIP / tarball | Run `npm run dist`, verify SHA-256, retain notices |
-| npm, pnpm, Yarn, Bun | Install verified local tarballs |
-| GitHub Releases / Packages | Stable release and scoped package workflows, subject to approval |
-| npm / CDNs | Authorized publishing and exact-version verification required |
-| Installer | Checksummed full browser bundle |
+| GitHub Pages | [Live gallery](https://brajesh31-dev.github.io/HoloPull-UI/) and [versioned downloads](https://brajesh31-dev.github.io/HoloPull-UI/downloads/1.2.0/) |
+| GitHub Release | [v1.2.0 ZIP, tarball, installer and checksums](https://github.com/brajesh31-dev/HoloPull-UI/releases/tag/v1.2.0) |
+| GitHub Packages | [`@brajesh31-dev/holopull`](https://github.com/users/brajesh31-dev/packages/npm/package/holopull); scoped registry integrity verified by the release workflow |
+| GitHub-backed jsDelivr | [Version-pinned root module](https://cdn.jsdelivr.net/gh/brajesh31-dev/HoloPull-UI@v1.2.0/holopull.js); retain the full asset tree when hosting locally |
+| Public npm and npm-backed CDNs | Not yet verified; use a GitHub channel above |
 
 See [distribution](docs/DISTRIBUTION.md), [release process](docs/RELEASE-PROCESS.md) and [release status](docs/RELEASE-BLOCKERS.md).
 

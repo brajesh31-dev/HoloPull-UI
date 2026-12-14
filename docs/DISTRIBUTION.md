@@ -1,16 +1,12 @@
 # Distribution channels
 
-| Channel | Delivery |
+| Channel | What you can use |
 | --- | --- |
-| GitHub source | Clone or download a reviewed commit |
-| GitHub Pages | Moving development showcase; approved versioned downloads may be staged separately |
-| Local archives | ZIP, npm-format tarball, installer.json and SHA256SUMS |
-| GitHub Releases | Stable tag and immutable versioned files after approval |
-| GitHub Packages | Scoped mirror `@brajesh31-dev/holopull` after verified publication |
-| npmjs.com | Existing unscoped package identity `holopull`, subject to verified ownership and available version |
-| npm / pnpm / Yarn / Bun | Local tarball consumption; remote consumption after publishing |
-| jsDelivr / UNPKG / esm.sh | Exact npm version only after verified registry publication |
-| Source installer | Full browser bundle verified against trusted SHA-256 manifest |
+| GitHub Pages | [Live gallery](https://brajesh31-dev.github.io/HoloPull-UI/) and [versioned downloads](https://brajesh31-dev.github.io/HoloPull-UI/downloads/1.2.0/) |
+| GitHub Release | [v1.2.0 ZIP, tarball, installer and checksums](https://github.com/brajesh31-dev/HoloPull-UI/releases/tag/v1.2.0) |
+| GitHub Packages | [`@brajesh31-dev/holopull`](https://github.com/users/brajesh31-dev/packages/npm/package/holopull); scoped registry integrity verified by the release workflow |
+| GitHub-backed jsDelivr | [Version-pinned root module](https://cdn.jsdelivr.net/gh/brajesh31-dev/HoloPull-UI@v1.2.0/holopull.js); retain the full asset tree when hosting locally |
+| Public npm and npm-backed CDNs | Not yet verified; use a GitHub channel above |
 
 Do not confuse the private checkout manifest with the separately staged public registry manifest. Do not advertise an unverified public package, CDN URL or release asset.
 
