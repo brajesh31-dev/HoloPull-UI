@@ -23,6 +23,15 @@ HoloPull UI provides fourteen browser-native custom elements: six WebGL scenes a
 
 <img src="assets/brand/component-atlas.svg" alt="Component atlas" width="900">
 
+### Pick the right surface
+
+- **Settings, selectors and dashboards:** start with Orbit Dial, Piston Slider, Gear Stepper or Signal Lever. These CSS controls work without WebGL.
+- **A focal interaction:** use Star Pull, Claw or Plunger as a deliberate moment, not as a substitute for a basic form control.
+- **File selection:** Dropzone includes a browse alternative. Treat the scene as UI, not a backend upload or a file-validation boundary.
+- **State that your app owns:** listen for `holopull-event`, read `detail`, and use the documented wrapper methods once `whenReady()` resolves. [See the event contract](docs/COMPONENT-API.md).
+
+[Try the gallery](https://brajesh31-dev.github.io/HoloPull-UI/) · [Open the custom-element demo](https://brajesh31-dev.github.io/HoloPull-UI/demo-elements.html) · [Browse integration examples](docs/INTEGRATION.md)
+
 ## Quick start
 
 ```sh
@@ -117,4 +126,4 @@ The project includes browser integration fixtures for vanilla JavaScript, React,
 
 [MIT license](LICENSE) · [Distribution notice](NOTICE.md)
 
-Maintained by [Brajesh Kumar](https://github.com/brajesh31-dev).
+Maintained by [Brajesh Kumar](https://github.com/brajesh31-dev). The MIT license covers the project’s own material; separately licensed dependencies and assets retain their applicable terms. Keep the license and distribution notice together when redistributing.
