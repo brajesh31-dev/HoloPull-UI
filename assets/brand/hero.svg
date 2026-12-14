@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="450" viewBox="0 0 1200 450" role="img" aria-labelledby="title desc">
+<title id="title">HoloPull UI — interactive component laboratory</title><desc id="desc">Original abstract capsule and orbit graphic with eight components, six WebGL scenes and two native controls.</desc>
+<defs>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#161229"/><stop offset=".6" stop-color="#21193e"/><stop offset="1" stop-color="#3a2459"/></linearGradient>
+ <linearGradient id="foil" x2="1" y2="1"><stop stop-color="#f4bfed"/><stop offset=".27" stop-color="#9e9aff"/><stop offset=".55" stop-color="#a0f5e0"/><stop offset=".79" stop-color="#fff0a5"/><stop offset="1" stop-color="#ef9acb"/></linearGradient>
+ <linearGradient id="shell" x2="1" y2="1"><stop stop-color="#c2b1ff"/><stop offset="1" stop-color="#5c42ab"/></linearGradient>
+ <pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" fill="none" stroke="#a69bc7" stroke-opacity=".11"/></pattern>
+</defs>
+<rect x="1" y="1" width="1198" height="448" rx="24" fill="url(#bg)" stroke="#655486"/>
+<rect x="1" y="1" width="1198" height="448" rx="24" fill="url(#grid)"/>
+<g font-family="system-ui,-apple-system,Segoe UI,sans-serif">
+ <rect x="51" y="45" width="236" height="30" rx="15" fill="#2c2548" stroke="#7f6ca9"/>
+ <circle cx="68" cy="60" r="4" fill="#a0f5e0"/><text x="81" y="65" font-size="12" letter-spacing="1.8" fill="#d9cff6">INTERACTION LAB / 01</text>
+ <text x="51" y="170" fill="#fff9f3" font-size="83" font-weight="800" letter-spacing="-5">HoloPull<tspan fill="#b9a9ff"> UI</tspan></text>
+ <text x="56" y="220" fill="#e8defa" font-size="24" font-weight="600">Playful interactions. Cinematic motion.</text>
+ <text x="56" y="254" fill="#bdb2dc" font-size="19">A native web component collection.</text>
+ <path d="M56 289H625" stroke="#6d5e8b"/>
+ <g fill="#f6eeff" font-size="34" font-weight="750"><text x="56" y="343">08</text><text x="244" y="343">06</text><text x="428" y="343">02</text></g>
+ <g fill="#c5b6e4" font-size="12" letter-spacing="1.3"><text x="56" y="367">COMPONENTS</text><text x="244" y="367">WEBGL SCENES</text><text x="428" y="367">NATIVE CONTROLS</text></g>
+ <text x="56" y="414" fill="#a89bbb" font-size="12" letter-spacing="1.2">DEVELOPMENT PREVIEW  /  v1.2.0</text>
+</g>
+<g transform="translate(930 218)">
+ <circle r="172" fill="#a896ff" fill-opacity=".06" stroke="#a896ff" stroke-opacity=".28"/>
+ <circle r="145" fill="none" stroke="#9682c5" stroke-dasharray="3 10"/>
+ <ellipse rx="199" ry="78" transform="rotate(-27)" fill="none" stroke="url(#foil)" stroke-width="2.4" opacity=".8"/>
+ <ellipse rx="192" ry="66" transform="rotate(35)" fill="none" stroke="#b9a9ff" stroke-opacity=".34"/>
+ <g transform="rotate(-27)" stroke="#261a45" stroke-width="5">
+  <rect x="-91" y="-129" width="182" height="258" rx="91" fill="url(#foil)" opacity=".18"/>
+  <path d="M-82 -15V-36a82 82 0 0 1 164 0v21z" fill="url(#foil)"/>
+  <path d="M-82 14H82v22a82 82 0 0 1-164 0z" fill="url(#shell)"/>
+  <path d="M-61 -47a61 61 0 0 1 61-61" fill="none" stroke="#fff9f3" stroke-opacity=".8" stroke-width="9" stroke-linecap="round"/>
+  <rect x="-76" y="-18" width="152" height="35" rx="17" fill="#fff5e8"/>
+  <path d="M-17 -1h34M0 -12v22" stroke="#7851b2" stroke-width="3"/>
+ </g>
+ <g fill="url(#foil)"><path d="M130 -129l8 23 23 8-23 8-8 23-8-23-23-8 23-8z"/><path d="M-140 103l5 14 14 5-14 5-5 14-5-14-14-5 14-5z"/><circle cx="171" cy="63" r="6"/><circle cx="-167" cy="-62" r="4"/></g>
+</g>
+<g font-family="system-ui,sans-serif" fill="#c9b9ee" font-size="11" letter-spacing="2"><text x="772" y="414">WEB COMPONENTS / ESM / WEBGL2</text></g>
+</svg>

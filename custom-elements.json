@@ -1,0 +1,1389 @@
+{
+  "schemaVersion": "1.0.0",
+  "modules": [
+    {
+      "kind": "javascript-module",
+      "path": "holopull.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "customElement": true,
+          "name": "HoloPullStarPullElement",
+          "tagName": "holopull-star-pull",
+          "description": "Star Pull · Rating Gacha",
+          "attributes": [
+            {
+              "name": "width"
+            },
+            {
+              "name": "height"
+            },
+            {
+              "name": "grid"
+            },
+            {
+              "name": "borderless"
+            },
+            {
+              "name": "base"
+            },
+            {
+              "name": "lazy"
+            },
+            {
+              "name": "title"
+            },
+            {
+              "name": "muted"
+            },
+            {
+              "name": "theme"
+            }
+          ],
+          "members": [
+            {
+              "kind": "method",
+              "name": "pull"
+            },
+            {
+              "kind": "method",
+              "name": "getSnapshot"
+            },
+            {
+              "kind": "method",
+              "name": "whenReady"
+            },
+            {
+              "kind": "method",
+              "name": "post"
+            },
+            {
+              "kind": "method",
+              "name": "setMuted"
+            },
+            {
+              "kind": "method",
+              "name": "setTheme"
+            },
+            {
+              "kind": "method",
+              "name": "wake"
+            },
+            {
+              "kind": "method",
+              "name": "resetFrame"
+            }
+          ],
+          "events": [
+            {
+              "name": "pull",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "holopull-event",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "holopull-state",
+              "type": {
+                "text": "CustomEvent"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "customElement": true,
+          "name": "HoloPullToggleElement",
+          "tagName": "holopull-toggle",
+          "description": "Capsule Toggle · Switch",
+          "attributes": [
+            {
+              "name": "width"
+            },
+            {
+              "name": "height"
+            },
+            {
+              "name": "grid"
+            },
+            {
+              "name": "borderless"
+            },
+            {
+              "name": "base"
+            },
+            {
+              "name": "lazy"
+            },
+            {
+              "name": "title"
+            },
+            {
+              "name": "muted"
+            },
+            {
+              "name": "theme"
+            }
+          ],
+          "members": [
+            {
+              "kind": "method",
+              "name": "toggle"
+            },
+            {
+              "kind": "method",
+              "name": "getSnapshot"
+            },
+            {
+              "kind": "method",
+              "name": "whenReady"
+            },
+            {
+              "kind": "method",
+              "name": "post"
+            },
+            {
+              "kind": "method",
+              "name": "setMuted"
+            },
+            {
+              "kind": "method",
+              "name": "setTheme"
+            },
+            {
+              "kind": "method",
+              "name": "wake"
+            },
+            {
+              "kind": "method",
+              "name": "resetFrame"
+            }
+          ],
+          "events": [
+            {
+              "name": "change",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "holopull-event",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "holopull-state",
+              "type": {
+                "text": "CustomEvent"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "customElement": true,
+          "name": "HoloPullDropzoneElement",
+          "tagName": "holopull-dropzone",
+          "description": "Capsule Dropzone · Uploader",
+          "attributes": [
+            {
+              "name": "width"
+            },
+            {
+              "name": "height"
+            },
+            {
+              "name": "grid"
+            },
+            {
+              "name": "borderless"
+            },
+            {
+              "name": "base"
+            },
+            {
+              "name": "lazy"
+            },
+            {
+              "name": "title"
+            },
+            {
+              "name": "muted"
+            },
+            {
+              "name": "theme"
+            }
+          ],
+          "members": [
+            {
+              "kind": "method",
+              "name": "reset"
+            },
+            {
+              "kind": "method",
+              "name": "getSnapshot"
+            },
+            {
+              "kind": "method",
+              "name": "whenReady"
+            },
+            {
+              "kind": "method",
+              "name": "post"
+            },
+            {
+              "kind": "method",
+              "name": "setMuted"
+            },
+            {
+              "kind": "method",
+              "name": "setTheme"
+            },
+            {
+              "kind": "method",
+              "name": "wake"
+            },
+            {
+              "kind": "method",
+              "name": "resetFrame"
+            }
+          ],
+          "events": [
+            {
+              "name": "drop",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "holopull-event",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "holopull-state",
+              "type": {
+                "text": "CustomEvent"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "customElement": true,
+          "name": "HoloPullClawElement",
+          "tagName": "holopull-claw",
+          "description": "Claw Select · Picker",
+          "attributes": [
+            {
+              "name": "width"
+            },
+            {
+              "name": "height"
+            },
+            {
+              "name": "grid"
+            },
+            {
+              "name": "borderless"
+            },
+            {
+              "name": "base"
+            },
+            {
+              "name": "lazy"
+            },
+            {
+              "name": "title"
+            },
+            {
+              "name": "muted"
+            },
+            {
+              "name": "theme"
+            }
+          ],
+          "members": [
+            {
+              "kind": "method",
+              "name": "shuffle"
+            },
+            {
+              "kind": "method",
+              "name": "selectSlot"
+            },
+            {
+              "kind": "method",
+              "name": "getSnapshot"
+            },
+            {
+              "kind": "method",
+              "name": "whenReady"
+            },
+            {
+              "kind": "method",
+              "name": "post"
+            },
+            {
+              "kind": "method",
+              "name": "setMuted"
+            },
+            {
+              "kind": "method",
+              "name": "setTheme"
+            },
+            {
+              "kind": "method",
+              "name": "wake"
+            },
+            {
+              "kind": "method",
+              "name": "resetFrame"
+            }
+          ],
+          "events": [
+            {
+              "name": "select",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "holopull-event",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "holopull-state",
+              "type": {
+                "text": "CustomEvent"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "customElement": true,
+          "name": "HoloPullLoaderElement",
+          "tagName": "holopull-loader",
+          "description": "Rail Loader · Progress",
+          "attributes": [
+            {
+              "name": "width"
+            },
+            {
+              "name": "height"
+            },
+            {
+              "name": "grid"
+            },
+            {
+              "name": "borderless"
+            },
+            {
+              "name": "base"
+            },
+            {
+              "name": "lazy"
+            },
+            {
+              "name": "title"
+            },
+            {
+              "name": "muted"
+            },
+            {
+              "name": "theme"
+            }
+          ],
+          "members": [
+            {
+              "kind": "method",
+              "name": "reload"
+            },
+            {
+              "kind": "method",
+              "name": "getSnapshot"
+            },
+            {
+              "kind": "method",
+              "name": "whenReady"
+            },
+            {
+              "kind": "method",
+              "name": "post"
+            },
+            {
+              "kind": "method",
+              "name": "setMuted"
+            },
+            {
+              "kind": "method",
+              "name": "setTheme"
+            },
+            {
+              "kind": "method",
+              "name": "wake"
+            },
+            {
+              "kind": "method",
+              "name": "resetFrame"
+            }
+          ],
+          "events": [
+            {
+              "name": "complete",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "holopull-event",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "holopull-state",
+              "type": {
+                "text": "CustomEvent"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "customElement": true,
+          "name": "HoloPullPlungerElement",
+          "tagName": "holopull-plunger",
+          "description": "Spring Plunger · Launcher",
+          "attributes": [
+            {
+              "name": "width"
+            },
+            {
+              "name": "height"
+            },
+            {
+              "name": "grid"
+            },
+            {
+              "name": "borderless"
+            },
+            {
+              "name": "base"
+            },
+            {
+              "name": "lazy"
+            },
+            {
+              "name": "title"
+            },
+            {
+              "name": "muted"
+            },
+            {
+              "name": "theme"
+            }
+          ],
+          "members": [
+            {
+              "kind": "method",
+              "name": "launch"
+            },
+            {
+              "kind": "method",
+              "name": "getSnapshot"
+            },
+            {
+              "kind": "method",
+              "name": "whenReady"
+            },
+            {
+              "kind": "method",
+              "name": "post"
+            },
+            {
+              "kind": "method",
+              "name": "setMuted"
+            },
+            {
+              "kind": "method",
+              "name": "setTheme"
+            },
+            {
+              "kind": "method",
+              "name": "wake"
+            },
+            {
+              "kind": "method",
+              "name": "resetFrame"
+            }
+          ],
+          "events": [
+            {
+              "name": "launch",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "holopull-event",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "holopull-state",
+              "type": {
+                "text": "CustomEvent"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "customElement": true,
+          "name": "HoloPullOrbitDialElement",
+          "tagName": "holopull-orbit-dial",
+          "description": "Orbit Dial · Precision Control",
+          "attributes": [
+            {
+              "name": "width"
+            },
+            {
+              "name": "height"
+            },
+            {
+              "name": "grid"
+            },
+            {
+              "name": "borderless"
+            },
+            {
+              "name": "base"
+            },
+            {
+              "name": "lazy"
+            },
+            {
+              "name": "title"
+            },
+            {
+              "name": "muted"
+            },
+            {
+              "name": "theme"
+            }
+          ],
+          "members": [
+            {
+              "kind": "method",
+              "name": "setValue"
+            },
+            {
+              "kind": "method",
+              "name": "getSnapshot"
+            },
+            {
+              "kind": "method",
+              "name": "whenReady"
+            },
+            {
+              "kind": "method",
+              "name": "post"
+            },
+            {
+              "kind": "method",
+              "name": "setMuted"
+            },
+            {
+              "kind": "method",
+              "name": "setTheme"
+            },
+            {
+              "kind": "method",
+              "name": "wake"
+            },
+            {
+              "kind": "method",
+              "name": "resetFrame"
+            }
+          ],
+          "events": [
+            {
+              "name": "change",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "holopull-event",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "holopull-state",
+              "type": {
+                "text": "CustomEvent"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "customElement": true,
+          "name": "HoloPullPrismMeterElement",
+          "tagName": "holopull-prism-meter",
+          "description": "Prism Meter · Level Control",
+          "attributes": [
+            {
+              "name": "width"
+            },
+            {
+              "name": "height"
+            },
+            {
+              "name": "grid"
+            },
+            {
+              "name": "borderless"
+            },
+            {
+              "name": "base"
+            },
+            {
+              "name": "lazy"
+            },
+            {
+              "name": "title"
+            },
+            {
+              "name": "muted"
+            },
+            {
+              "name": "theme"
+            }
+          ],
+          "members": [
+            {
+              "kind": "method",
+              "name": "setLevel"
+            },
+            {
+              "kind": "method",
+              "name": "getSnapshot"
+            },
+            {
+              "kind": "method",
+              "name": "whenReady"
+            },
+            {
+              "kind": "method",
+              "name": "post"
+            },
+            {
+              "kind": "method",
+              "name": "setMuted"
+            },
+            {
+              "kind": "method",
+              "name": "setTheme"
+            },
+            {
+              "kind": "method",
+              "name": "wake"
+            },
+            {
+              "kind": "method",
+              "name": "resetFrame"
+            }
+          ],
+          "events": [
+            {
+              "name": "change",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "holopull-event",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "holopull-state",
+              "type": {
+                "text": "CustomEvent"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "customElement": true,
+          "name": "HoloPullPistonSliderElement",
+          "tagName": "holopull-piston-slider",
+          "description": "Piston Slider · Linear adjustment",
+          "attributes": [
+            {
+              "name": "width"
+            },
+            {
+              "name": "height"
+            },
+            {
+              "name": "grid"
+            },
+            {
+              "name": "borderless"
+            },
+            {
+              "name": "base"
+            },
+            {
+              "name": "lazy"
+            },
+            {
+              "name": "title"
+            },
+            {
+              "name": "muted"
+            },
+            {
+              "name": "theme"
+            }
+          ],
+          "members": [
+            {
+              "kind": "method",
+              "name": "setValue"
+            },
+            {
+              "kind": "method",
+              "name": "getSnapshot"
+            },
+            {
+              "kind": "method",
+              "name": "whenReady"
+            },
+            {
+              "kind": "method",
+              "name": "post"
+            },
+            {
+              "kind": "method",
+              "name": "setMuted"
+            },
+            {
+              "kind": "method",
+              "name": "setTheme"
+            },
+            {
+              "kind": "method",
+              "name": "wake"
+            },
+            {
+              "kind": "method",
+              "name": "resetFrame"
+            }
+          ],
+          "events": [
+            {
+              "name": "change",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "holopull-event",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "holopull-state",
+              "type": {
+                "text": "CustomEvent"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "customElement": true,
+          "name": "HoloPullTurbineDialElement",
+          "tagName": "holopull-turbine-dial",
+          "description": "Turbine Dial · Rotary adjustment",
+          "attributes": [
+            {
+              "name": "width"
+            },
+            {
+              "name": "height"
+            },
+            {
+              "name": "grid"
+            },
+            {
+              "name": "borderless"
+            },
+            {
+              "name": "base"
+            },
+            {
+              "name": "lazy"
+            },
+            {
+              "name": "title"
+            },
+            {
+              "name": "muted"
+            },
+            {
+              "name": "theme"
+            }
+          ],
+          "members": [
+            {
+              "kind": "method",
+              "name": "setValue"
+            },
+            {
+              "kind": "method",
+              "name": "getSnapshot"
+            },
+            {
+              "kind": "method",
+              "name": "whenReady"
+            },
+            {
+              "kind": "method",
+              "name": "post"
+            },
+            {
+              "kind": "method",
+              "name": "setMuted"
+            },
+            {
+              "kind": "method",
+              "name": "setTheme"
+            },
+            {
+              "kind": "method",
+              "name": "wake"
+            },
+            {
+              "kind": "method",
+              "name": "resetFrame"
+            }
+          ],
+          "events": [
+            {
+              "name": "change",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "holopull-event",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "holopull-state",
+              "type": {
+                "text": "CustomEvent"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "customElement": true,
+          "name": "HoloPullGearStepperElement",
+          "tagName": "holopull-gear-stepper",
+          "description": "Gear Stepper · Quantity control",
+          "attributes": [
+            {
+              "name": "width"
+            },
+            {
+              "name": "height"
+            },
+            {
+              "name": "grid"
+            },
+            {
+              "name": "borderless"
+            },
+            {
+              "name": "base"
+            },
+            {
+              "name": "lazy"
+            },
+            {
+              "name": "title"
+            },
+            {
+              "name": "muted"
+            },
+            {
+              "name": "theme"
+            }
+          ],
+          "members": [
+            {
+              "kind": "method",
+              "name": "setValue"
+            },
+            {
+              "kind": "method",
+              "name": "getSnapshot"
+            },
+            {
+              "kind": "method",
+              "name": "whenReady"
+            },
+            {
+              "kind": "method",
+              "name": "post"
+            },
+            {
+              "kind": "method",
+              "name": "setMuted"
+            },
+            {
+              "kind": "method",
+              "name": "setTheme"
+            },
+            {
+              "kind": "method",
+              "name": "wake"
+            },
+            {
+              "kind": "method",
+              "name": "resetFrame"
+            }
+          ],
+          "events": [
+            {
+              "name": "change",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "holopull-event",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "holopull-state",
+              "type": {
+                "text": "CustomEvent"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "customElement": true,
+          "name": "HoloPullVaultLockElement",
+          "tagName": "holopull-vault-lock",
+          "description": "Vault Lock · Binary latch",
+          "attributes": [
+            {
+              "name": "width"
+            },
+            {
+              "name": "height"
+            },
+            {
+              "name": "grid"
+            },
+            {
+              "name": "borderless"
+            },
+            {
+              "name": "base"
+            },
+            {
+              "name": "lazy"
+            },
+            {
+              "name": "title"
+            },
+            {
+              "name": "muted"
+            },
+            {
+              "name": "theme"
+            }
+          ],
+          "members": [
+            {
+              "kind": "method",
+              "name": "setLocked"
+            },
+            {
+              "kind": "method",
+              "name": "getSnapshot"
+            },
+            {
+              "kind": "method",
+              "name": "whenReady"
+            },
+            {
+              "kind": "method",
+              "name": "post"
+            },
+            {
+              "kind": "method",
+              "name": "setMuted"
+            },
+            {
+              "kind": "method",
+              "name": "setTheme"
+            },
+            {
+              "kind": "method",
+              "name": "wake"
+            },
+            {
+              "kind": "method",
+              "name": "resetFrame"
+            }
+          ],
+          "events": [
+            {
+              "name": "change",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "holopull-event",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "holopull-state",
+              "type": {
+                "text": "CustomEvent"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "customElement": true,
+          "name": "HoloPullSignalLeverElement",
+          "tagName": "holopull-signal-lever",
+          "description": "Signal Lever · Three-position selector",
+          "attributes": [
+            {
+              "name": "width"
+            },
+            {
+              "name": "height"
+            },
+            {
+              "name": "grid"
+            },
+            {
+              "name": "borderless"
+            },
+            {
+              "name": "base"
+            },
+            {
+              "name": "lazy"
+            },
+            {
+              "name": "title"
+            },
+            {
+              "name": "muted"
+            },
+            {
+              "name": "theme"
+            }
+          ],
+          "members": [
+            {
+              "kind": "method",
+              "name": "setPosition"
+            },
+            {
+              "kind": "method",
+              "name": "getSnapshot"
+            },
+            {
+              "kind": "method",
+              "name": "whenReady"
+            },
+            {
+              "kind": "method",
+              "name": "post"
+            },
+            {
+              "kind": "method",
+              "name": "setMuted"
+            },
+            {
+              "kind": "method",
+              "name": "setTheme"
+            },
+            {
+              "kind": "method",
+              "name": "wake"
+            },
+            {
+              "kind": "method",
+              "name": "resetFrame"
+            }
+          ],
+          "events": [
+            {
+              "name": "change",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "holopull-event",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "holopull-state",
+              "type": {
+                "text": "CustomEvent"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "class",
+          "customElement": true,
+          "name": "HoloPullCapsuleCarouselElement",
+          "tagName": "holopull-capsule-carousel",
+          "description": "Capsule Carousel · Five-slot selector",
+          "attributes": [
+            {
+              "name": "width"
+            },
+            {
+              "name": "height"
+            },
+            {
+              "name": "grid"
+            },
+            {
+              "name": "borderless"
+            },
+            {
+              "name": "base"
+            },
+            {
+              "name": "lazy"
+            },
+            {
+              "name": "title"
+            },
+            {
+              "name": "muted"
+            },
+            {
+              "name": "theme"
+            }
+          ],
+          "members": [
+            {
+              "kind": "method",
+              "name": "setIndex"
+            },
+            {
+              "kind": "method",
+              "name": "getSnapshot"
+            },
+            {
+              "kind": "method",
+              "name": "whenReady"
+            },
+            {
+              "kind": "method",
+              "name": "post"
+            },
+            {
+              "kind": "method",
+              "name": "setMuted"
+            },
+            {
+              "kind": "method",
+              "name": "setTheme"
+            },
+            {
+              "kind": "method",
+              "name": "wake"
+            },
+            {
+              "kind": "method",
+              "name": "resetFrame"
+            }
+          ],
+          "events": [
+            {
+              "name": "change",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "holopull-event",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "holopull-state",
+              "type": {
+                "text": "CustomEvent"
+              }
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "holopull-star-pull",
+          "declaration": {
+            "name": "HoloPullStarPullElement",
+            "module": "holopull.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "holopull-toggle",
+          "declaration": {
+            "name": "HoloPullToggleElement",
+            "module": "holopull.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "holopull-dropzone",
+          "declaration": {
+            "name": "HoloPullDropzoneElement",
+            "module": "holopull.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "holopull-claw",
+          "declaration": {
+            "name": "HoloPullClawElement",
+            "module": "holopull.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "holopull-loader",
+          "declaration": {
+            "name": "HoloPullLoaderElement",
+            "module": "holopull.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "holopull-plunger",
+          "declaration": {
+            "name": "HoloPullPlungerElement",
+            "module": "holopull.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "holopull-orbit-dial",
+          "declaration": {
+            "name": "HoloPullOrbitDialElement",
+            "module": "holopull.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "holopull-prism-meter",
+          "declaration": {
+            "name": "HoloPullPrismMeterElement",
+            "module": "holopull.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "holopull-piston-slider",
+          "declaration": {
+            "name": "HoloPullPistonSliderElement",
+            "module": "holopull.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "holopull-turbine-dial",
+          "declaration": {
+            "name": "HoloPullTurbineDialElement",
+            "module": "holopull.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "holopull-gear-stepper",
+          "declaration": {
+            "name": "HoloPullGearStepperElement",
+            "module": "holopull.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "holopull-vault-lock",
+          "declaration": {
+            "name": "HoloPullVaultLockElement",
+            "module": "holopull.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "holopull-signal-lever",
+          "declaration": {
+            "name": "HoloPullSignalLeverElement",
+            "module": "holopull.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "holopull-capsule-carousel",
+          "declaration": {
+            "name": "HoloPullCapsuleCarouselElement",
+            "module": "holopull.js"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,302 @@
+[
+  {
+    "id": "sock",
+    "tier": 1,
+    "name": "Worn Sock",
+    "line": "You get what you give."
+  },
+  {
+    "id": "matcha-boba",
+    "tier": 1,
+    "name": "Leftover Matcha Boba",
+    "line": "Two straws. Half full. Still judging you."
+  },
+  {
+    "id": "squished-croissant",
+    "tier": 1,
+    "name": "Squished Croissant",
+    "line": "Sat at the bottom of the delivery bag."
+  },
+  {
+    "id": "half-carrot",
+    "tier": 1,
+    "name": "Half-Eaten Carrot",
+    "line": "Pip took one bite and walked away."
+  },
+  {
+    "id": "rusty-can",
+    "tier": 1,
+    "name": "Dented Tin Can",
+    "line": "Bogwart swears it's ancient armor."
+  },
+  {
+    "id": "lonely-lilypad",
+    "tier": 1,
+    "name": "Lonely Lily Pad",
+    "line": "Missing one frog. Still damp."
+  },
+  {
+    "id": "dropped-cone",
+    "tier": 1,
+    "name": "Dropped Ice Cream",
+    "line": "Five-second rule expired yesterday."
+  },
+  {
+    "id": "single-flipflop",
+    "tier": 1,
+    "name": "Left Flip-Flop",
+    "line": "Right one lost somewhere in the pond."
+  },
+  {
+    "id": "crumpled-receipt",
+    "tier": 1,
+    "name": "Crumpled Receipt",
+    "line": "Order #0042. Strictly non-refundable."
+  },
+  {
+    "id": "soggy-box",
+    "tier": 1,
+    "name": "Soggy Shipping Box",
+    "line": "Five stars for a cat. One star for you."
+  },
+  {
+    "id": "duck",
+    "tier": 2,
+    "name": "Rubber Duck",
+    "line": "Squeaks once. Never again."
+  },
+  {
+    "id": "pool-frog",
+    "tier": 2,
+    "name": "Pool Frog",
+    "line": "Still refuses to take off the helmet."
+  },
+  {
+    "id": "sleeping-snail",
+    "tier": 2,
+    "name": "Off-Duty Snail",
+    "line": "Zero urgency. Maximum slime."
+  },
+  {
+    "id": "chunky-pigeon",
+    "tier": 2,
+    "name": "Bread-Necklace Pigeon",
+    "line": "Unbothered. Moisturized. In his lane."
+  },
+  {
+    "id": "pips-shades",
+    "tier": 2,
+    "name": "Pip's Backup Shades",
+    "line": "Too cool for prescription lenses."
+  },
+  {
+    "id": "honey-jar",
+    "tier": 2,
+    "name": "Emergency Honey Jar",
+    "line": "Do not touch unless you are Bruno."
+  },
+  {
+    "id": "frog-boots",
+    "tier": 2,
+    "name": "Tiny Rain Boots",
+    "line": "Squeak aggressively on dry pavement."
+  },
+  {
+    "id": "grumpy-toast",
+    "tier": 2,
+    "name": "Buttered Grump Toast",
+    "line": "Always lands butter-side down."
+  },
+  {
+    "id": "mini-capsule",
+    "tier": 2,
+    "name": "Nested Mini Capsule",
+    "line": "A capsule inside a capsule. Bold."
+  },
+  {
+    "id": "plush-dumbbell",
+    "tier": 2,
+    "name": "Plush Gym Dumbbell",
+    "line": "Weighs four ounces. Feels heroic."
+  },
+  {
+    "id": "sir-quacks",
+    "tier": 3,
+    "name": "Sir Quacks",
+    "line": "Borrowed Bogwart's sword. Won't give it back."
+  },
+  {
+    "id": "bear-ears",
+    "tier": 3,
+    "name": "Bear (Bunny Ears)",
+    "line": "Lost a bet. Keeping his dignity."
+  },
+  {
+    "id": "bunny-bearskin",
+    "tier": 3,
+    "name": "Bunny (In Bear-Skin)",
+    "line": "Apex predator. Approximately four inches tall."
+  },
+  {
+    "id": "coffee-frog",
+    "tier": 3,
+    "name": "Iced Coffee Bogwart",
+    "line": "Armor on. Still not awake."
+  },
+  {
+    "id": "barista-bear",
+    "tier": 3,
+    "name": "Barista Bruno",
+    "line": "Oat milk only. Do not ask twice."
+  },
+  {
+    "id": "skate-pip",
+    "tier": 3,
+    "name": "Kickflip Pip",
+    "line": "Never actually lands it. Looks sick anyway."
+  },
+  {
+    "id": "bathrobe-bogwart",
+    "tier": 3,
+    "name": "Spa-Day Bogwart",
+    "line": "Do not disturb the cucumber regimen."
+  },
+  {
+    "id": "mushroom-toad",
+    "tier": 3,
+    "name": "Mushroom Cap Frog",
+    "line": "Free rent under a toadstool."
+  },
+  {
+    "id": "cardboard-bear",
+    "tier": 3,
+    "name": "Cardboard Knight Bruno",
+    "line": "Budget armor. Maximum intimidation."
+  },
+  {
+    "id": "noodle-bunny",
+    "tier": 3,
+    "name": "Cup-Noodle Pip",
+    "line": "Three minutes to steep. Forever to judge."
+  },
+  {
+    "id": "offduty",
+    "tier": 4,
+    "name": "Bogwart, Off Duty",
+    "line": "One more star and he'd have gotten dressed."
+  },
+  {
+    "id": "bunny-bag",
+    "tier": 4,
+    "name": "Pip (With Bruno Bag)",
+    "line": "Bruno is strictly carry-on luggage."
+  },
+  {
+    "id": "wizard-bogwart",
+    "tier": 4,
+    "name": "Pond Wizard Bogwart",
+    "line": "Casts mild inconvenience at level nine."
+  },
+  {
+    "id": "dj-pip",
+    "tier": 4,
+    "name": "DJ Pip (Lo-Fi Set)",
+    "line": "Spins exclusively frog-pond remixes."
+  },
+  {
+    "id": "ramen-bruno",
+    "tier": 4,
+    "name": "Midnight Ramen Bruno",
+    "line": "Extra chashu. Zero small talk."
+  },
+  {
+    "id": "pirate-frog",
+    "tier": 4,
+    "name": "Captain Bogwart",
+    "line": "Plundered three ducks and a snack."
+  },
+  {
+    "id": "astro-bunny",
+    "tier": 4,
+    "name": "Astro-Bunny Pip",
+    "line": "In space, no one can hear you sigh."
+  },
+  {
+    "id": "sushi-bear",
+    "tier": 4,
+    "name": "Sushi Roll Bruno",
+    "line": "Wrapped tight. Mildly offended."
+  },
+  {
+    "id": "cyber-bogwart",
+    "tier": 4,
+    "name": "Cyber-Bogwart 2099",
+    "line": "High tech. Low motivation."
+  },
+  {
+    "id": "picnic-duo",
+    "tier": 4,
+    "name": "Picnic Pip & Bruno",
+    "line": "Bruno packed snacks. Pip packed attitude."
+  },
+  {
+    "id": "bogwart",
+    "tier": 5,
+    "name": "Ser Bogwart",
+    "line": "Sworn to protect the pond. Mostly naps."
+  },
+  {
+    "id": "pip-bruno",
+    "tier": 5,
+    "name": "Pip & Bruno",
+    "line": "Bruno is a very good boy. Pip runs the block."
+  },
+  {
+    "id": "samurai-snail",
+    "tier": 5,
+    "name": "Samurai Frog & Snail",
+    "line": "Arrives precisely when he feels like it."
+  },
+  {
+    "id": "mecha-bogwart",
+    "tier": 5,
+    "name": "Mecha-Bogwart MK.IV",
+    "line": "Heavy pastel steel. Still refuses to jog."
+  },
+  {
+    "id": "king-bruno",
+    "tier": 5,
+    "name": "King Bruno & Herald Pip",
+    "line": "Heavy is the tiny crooked crown."
+  },
+  {
+    "id": "dragon-pip",
+    "tier": 5,
+    "name": "Dragon-Rider Pip",
+    "line": "Sleepy cloud dragon. VIP seating only."
+  },
+  {
+    "id": "golden-bogwart",
+    "tier": 5,
+    "name": "Ser Bogwart (Gold Chase)",
+    "line": "Limited metallic polish. Still naps."
+  },
+  {
+    "id": "cosmic-frog",
+    "tier": 5,
+    "name": "Starlight Archmage Frog",
+    "line": "Drifting above the pond on pure vibes."
+  },
+  {
+    "id": "shogun-duo",
+    "tier": 5,
+    "name": "Shogun Bruno & Ninja Pip",
+    "line": "Silent. Deadly. Slightly snackish."
+  },
+  {
+    "id": "trophy-trio",
+    "tier": 5,
+    "name": "HoloPull Trophy Stack",
+    "line": "Bruno, Bogwart & Pip. Peak collectible."
+  }
+]

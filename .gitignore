@@ -1,0 +1,19 @@
+# Local files and generated output
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+*.log
+tmp/
+dist/
+*.tgz
+_pages/
+.holopull-build-*/
+.holopull-old-*/
+package-lock.json

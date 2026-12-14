@@ -1,0 +1,21 @@
+{
+  "name": "holopull-consumer-checks",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@angular/compiler": "22.3.3",
+    "@angular/core": "22.3.3",
+    "@angular/platform-browser": "22.3.3",
+    "bun": "1.4.5",
+    "esbuild": "0.28.2",
+    "lit": "3.3.3",
+    "playwright": "1.66.0",
+    "pnpm": "10.34.10",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "svelte": "5.61.0",
+    "typescript": "7.0.2",
+    "vue": "3.5.47",
+    "yarn": "1.22.22"
+  }
+}

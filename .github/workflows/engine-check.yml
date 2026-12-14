@@ -1,0 +1,46 @@
+name: HoloPull engine lifecycle verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  webgl-context:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 22
+      - name: Install pinned browser test dependency
+        run: |
+          python3 -m venv "$RUNNER_TEMP/hp-browser"
+          "$RUNNER_TEMP/hp-browser/bin/python" -m pip install -r tools/requirements-browser.txt
+          "$RUNNER_TEMP/hp-browser/bin/python" -m playwright install --with-deps chromium
+      - name: Install pinned Three.js for isolated scene recovery tests
+        run: |
+          mkdir -p "$RUNNER_TEMP/hp-three"
+          cp tools/dependencies/package.json "$RUNNER_TEMP/hp-three/"
+          cd "$RUNNER_TEMP/hp-three"
+          npm install --ignore-scripts --no-audit --no-fund
+      - name: Exercise WebGL lifecycle on a synthetic canvas
+        run: |
+          "$RUNNER_TEMP/hp-browser/bin/python" tests/webgl_lifecycle.py
+
+      - name: Verify real scene loss and restoration, shader output and fallback
+        run: |
+          export HP_THREE_DIR="$RUNNER_TEMP/hp-three/node_modules/three"
+          "$RUNNER_TEMP/hp-browser/bin/python" tests/engine_scenes.py
+      - name: Profile all scenes and check repeated mounts
+        run: |
+          export HP_THREE_DIR="$RUNNER_TEMP/hp-three/node_modules/three"
+          "$RUNNER_TEMP/hp-browser/bin/python" tests/performance.py --real
