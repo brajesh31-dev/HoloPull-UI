@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Motion Brake · HoloPull UI</title>
+<meta name="description" content="A low-motion, keyboard-operable speed and pause control for HoloPull UI.">
+<style>
+  :root{color-scheme:dark;background:#0c1120;color:#f6f8ff;font:100%/1.55 system-ui,sans-serif}
+  body{max-width:42rem;margin:clamp(1rem,7vw,5rem) auto;padding:0 1rem}
+  a{color:#a7caff} h1{font-size:clamp(2rem,7vw,3.6rem);line-height:1.05;margin:.5em 0}
+  fieldset{min-inline-size:0;border:1px solid #88a0cc;border-radius:1rem;padding:1rem;background:#18243d}
+  legend{font-weight:700} input[type=range]{inline-size:100%;accent-color:#7be6de;margin:.75rem 0}
+  button{font:inherit;color:#081627;background:#7be6de;border:2px solid transparent;padding:.55rem .9rem;border-radius:.45rem;font-weight:700}
+  button[aria-pressed=true]{color:#f6f8ff;background:#283b5e;border-color:#a7caff}
+  :focus-visible{outline:3px solid #fff2a6;outline-offset:4px}
+  .rail{height:.8rem;border:1px solid #88a0cc;border-radius:1rem;margin:1.5rem 0;position:relative}
+  .rail i{position:absolute;inset-block:0;inline-size:18%;background:#7be6de;border-radius:1rem;animation:travel var(--period,2s) linear infinite alternate paused}
+  [data-running=true] .rail i{animation-play-state:running}
+  @keyframes travel{from{left:0}to{left:82%}}
+  @media(prefers-reduced-motion:reduce){.rail i{animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+<a href="../../index.html">HoloPull gallery</a>
+<h1>Motion Brake</h1>
+<p>Set a playback rate or pause without resetting the rate. This standalone control needs no graphics engine or network dependency.</p>
+<fieldset id="control" data-running="false">
+  <legend>Preview playback</legend>
+  <label for="rate">Speed</label>
+  <input id="rate" type="range" min="25" max="200" value="100" step="25" aria-valuetext="1× speed">
+  <p>Rate: <output id="rate-readout" for="rate">1×</output></p>
+  <button id="play" type="button" aria-pressed="false">Playback</button>
+  <div class="rail" aria-hidden="true"><i></i></div>
+  <p id="status" role="status">Paused</p>
+</fieldset>
+<noscript>The interactive preview requires JavaScript.</noscript>
+</main>
+<script type="module">
+  const control = document.querySelector('#control');
+  const rate = document.querySelector('#rate');
+  const output = document.querySelector('#rate-readout');
+  const play = document.querySelector('#play');
+  const status = document.querySelector('#status');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let enabled = false;
+
+  function syncRate() {
+    const value = rate.valueAsNumber / 100;
+    rate.setAttribute('aria-valuetext', value + '× speed');
+    output.value = value + '×';
+    control.style.setProperty('--period', (2 / value) + 's');
+  }
+
+  function syncPlayback() {
+    control.dataset.running = String(enabled && !reduced.matches);
+    play.setAttribute('aria-pressed', String(enabled));
+    status.textContent = enabled
+      ? (reduced.matches ? 'Playback enabled; motion suppressed by your device preference.' : 'Playing')
+      : 'Paused';
+  }
+
+  rate.addEventListener('input', syncRate);
+  play.addEventListener('click', () => { enabled = !enabled; syncPlayback(); });
+  reduced.addEventListener('change', syncPlayback);
+</script>
+</body>
+</html>
