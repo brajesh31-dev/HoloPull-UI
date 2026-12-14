@@ -269,15 +269,16 @@
   <div class="controls">
     <button class="btn mint" id="browseBtn">📁 Browse Your File</button>
     <button class="btn pink" id="againBtn" style="display:none">↻ Drop Another</button>
-    <button class="btn sound-on" id="soundBtn" aria-pressed="true">🔊 Sound</button>
+    <button class="btn sound-on" id="soundBtn" aria-label="Scene sound" aria-pressed="true">🔊 Sound</button>
   </div>
   <div class="hint" id="hintText">Drag a file over the glass to open the lid · Drop to transmute it into a gacha capsule!</div>
 </div>
 
 <script type="module">
 import { classifyLocalFile, acceptableDimensions, validateLocalGlb } from '../engine/media-safety.js';
-import { bindWebGLContexts } from '../engine/webgl-lifecycle.js';
+import { bindWebGLContexts, createSceneRenderer, resizeSceneRenderer } from '../engine/webgl-lifecycle.js';
 import { announceSceneReady, onSceneExit, isParentCommand, createFrameScheduler, createResourceCache, collectModelResources, disposeModelResources, exposePerformanceProbe } from '../engine/interaction.js';
+import { describeSoundControl } from '../engine/audio-control.js';
 import * as THREE from 'three';
 import {
   INK_COL, holoTime, TIERS, toonMat, InkPipeline, FxStage,
@@ -292,7 +293,7 @@ const isTouchDevice = (
   || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
   || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) <= 1200)
 );
-const prefersReducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
 
 // Audio unlock starts the sample requests on the first gesture.
 
@@ -313,7 +314,7 @@ const hintText    = document.getElementById('hintText');
 const demoCards   = [...document.querySelectorAll('.drag-file[data-demo]')];
 
 /* ---------------- Renderer, Scenes & 2-Weight Exact-Distance Ink Engine ---------------- */
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'high-performance' });
+const renderer = createSceneRenderer(THREE, { canvas, antialias: false, alpha: true, powerPreference: 'high-performance' }, 'dropzone');
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.autoClear = false;
 
@@ -415,9 +416,7 @@ const glassFrontMat = new THREE.ShaderMaterial({
 
 function resize(){
   const w = innerWidth, h = innerHeight;
-  const dpr = Math.min(devicePixelRatio, isTouchDevice ? 1.5 : 2);
-  renderer.setPixelRatio(dpr);
-  renderer.setSize(w, h, false);
+  const dpr = resizeSceneRenderer(renderer, w, h, Math.min(devicePixelRatio, isTouchDevice ? 1.5 : 2));
   const aspect = w / h;
   camera.aspect = aspect;
   // Offset lookAt left & gently lower lookAt.y so the 3D chamber floats with generous breathing room above the bottom HUD!
@@ -579,7 +578,7 @@ const STANDEE_FRAG = /* glsl */`
       float innerA = 1.0 - smoothstep(-fw, fw, d + 0.015);
       vec2 vidUv = clamp((vUv - vec2(0.11, 0.17)) / vec2(0.78, 0.66), 0.0, 1.0);
       vec3 vid = texture(uTex, vidUv).rgb;
-      float sheen = smoothstep(0.08, 0.0, abs((vUv.x + vUv.y * 0.7) - (0.85 + sin(uTime * 1.4) * 0.25))) * 0.22;
+      float sheen = (1.0 - smoothstep(0.0, 0.08, abs((vUv.x + vUv.y * 0.7) - (0.85 + sin(uTime * 1.4) * 0.25)))) * 0.22;
       vec3 col = mix(vec3(0.239, 0.141, 0.439), vec3(1.0, 0.973, 0.933), frameA);
       col = mix(col, linearToSRGB(vid) + sheen, innerA);
       fragColor = vec4(col, outA);
@@ -588,7 +587,7 @@ const STANDEE_FRAG = /* glsl */`
     vec4 s = texture(uTex, vUv);
     if (s.a < 0.02) discard;
     vec3 col = linearToSRGB(s.rgb);
-    float band = smoothstep(0.16, 0.0, abs((vUv.x * 0.9 + vUv.y * 0.6) - fract(uTime * 0.35 + 0.2) * 1.8));
+    float band = (1.0 - smoothstep(0.0, 0.16, abs((vUv.x * 0.9 + vUv.y * 0.6) - fract(uTime * 0.35 + 0.2) * 1.8)));
     if (uHolo > 0.5){
       col = mix(col, rainbow(vUv.x * 1.2 + vUv.y * 0.8 + uTime * 0.6), band * 0.32);
     } else {
@@ -942,15 +941,6 @@ function fmtBytes(b){
   if (b >= 1e3) return Math.round(b / 1e3) + ' KB';
   return b + ' B';
 }
-function tierForFile(name, bytes = 0){
-  const ext = (name.split('.').pop() || '').toLowerCase();
-  if (['glb', 'gltf', 'mp4', 'webm', 'mov'].includes(ext) || bytes > 8e6) return 5;
-  if (['mp3', 'wav', 'psd', 'fig', 'zip'].includes(ext) || bytes > 3e6) return 4;
-  if (['png', 'webp', 'svg', 'gif'].includes(ext)) return 3;
-  if (['jpg', 'jpeg', 'pdf', 'json'].includes(ext)) return 2;
-  return 1;
-}
-
 function cleanupCustomMedia(){
   standeeMesh.visible = false;
   if (curItem?.standeeTex) curItem.standeeTex.dispose();
@@ -1058,6 +1048,7 @@ function startFileDrop(spec){
   const item = {
     name: spec.name,
     size: spec.size || '1.2 MB',
+    // Rarity is a random reward independent of file name, format or byte size.
     tier: rollTier(),
     kind: spec.kind || 'mascot',
     subtitle: '',
@@ -1198,7 +1189,7 @@ function handleRealFile(file){
   const kind = classifyLocalFile(file);
   startFileDrop({
     name: file.name, size: fmtBytes(file.size), bytes: file.size,
-    tier: tierForFile(file.name, file.size), kind, file,
+    kind, file,
   });
 }
 
@@ -1440,7 +1431,7 @@ let fpsSmooth = 60;
 
 const scheduleFrame = createFrameScheduler(frame);
 const contextLifecycle = bindWebGLContexts([canvas], scheduleFrame, {
-  onRestore: () => { ink._needsFullClear = true; }
+  onRestore: () => { ink.invalidate(); }
 });
 const isCanvasActive = watchCanvasActive(canvas, () => scheduleFrame());
 function frame(now){
@@ -1455,11 +1446,12 @@ function frame(now){
   drainOneGpuUpload();
 
   const baseYaw = 0.26;
-  const breathYaw = (window.__freeze || prefersReducedMotion) ? 0 : Math.sin(tClock * 0.72) * 0.10;
-  const ptrYaw = (window.__freeze || prefersReducedMotion) ? 0 : ptrNdcX * 0.065;
+  const breathYaw = (window.__freeze || motionPreference.matches) ? 0 : Math.sin(tClock * 0.72) * 0.10;
+  const ptrYaw = (window.__freeze || motionPreference.matches) ? 0 : ptrNdcX * 0.065;
   const yaw = typeof window.__pivotOverride === 'number' ? window.__pivotOverride : (baseYaw + breathYaw + ptrYaw);
-  const bobY = (window.__freeze || prefersReducedMotion) ? 0 : Math.sin(tClock * 1.55) * 0.04;
+  const bobY = (window.__freeze || motionPreference.matches) ? 0 : Math.sin(tClock * 1.55) * 0.04;
 
+  if (motionPreference.matches) shake = 0;
   shake *= Math.exp(-13 * dt);
   const shX = (Math.random() - 0.5) * shake * 0.22;
   const shY = (Math.random() - 0.5) * shake * 0.22;
@@ -1586,7 +1578,7 @@ function frame(now){
   } else if (phase === 'revealed'){
     tgtLid = -1.36;
     tgtCapOpen = 1.0;
-    const floatBob = window.__freeze ? 0 : Math.sin(tClock * 2.4) * 0.05;
+    const floatBob = (window.__freeze || motionPreference.matches) ? 0 : Math.sin(tClock * 2.4) * 0.05;
     cap.g.visible = true;
     cap.g.position.x += (0 - cap.g.position.x) * Math.min(1, rawDt * 12);
     cap.g.position.y += (CH_Y1 + 0.05 + floatBob - cap.g.position.y) * Math.min(1, rawDt * 9);
@@ -1605,7 +1597,8 @@ function frame(now){
       const easeRamp = ramp * ramp * (3 - 2 * ramp);
       const tgtSpin = prizeHovered ? 2.2 : (1.08 * easeRamp);
       spinVel += (tgtSpin - spinVel) * Math.min(1, dt * 8.5);
-      spinAngle += dt * spinVel;
+      if (motionPreference.matches) spinVel = 0;
+      else spinAngle += dt * spinVel;
     }
   }
 
@@ -1635,13 +1628,13 @@ function frame(now){
   if (phase === 'revealed' && curItem){
     cap.botPivot.getWorldPosition(_wp);
     const s = Math.max(0.01, prizePop) * (1 + prizeBounce * 0.22 + (prizeHovered ? 0.07 : 0));
-    const waveBob = window.__freeze ? 0 : Math.sin(tClock * 3.0) * 0.05;
+    const waveBob = (window.__freeze || motionPreference.matches) ? 0 : Math.sin(tClock * 3.0) * 0.05;
     const py = _wp.y + 0.72 * s + 0.18 + waveBob + prizeBounce * 0.26;
 
     if (standeeMesh.visible){
       standeeMesh.position.set(_wp.x, py, _wp.z + 0.55);
       standeeMesh.scale.set(s, s, 1);
-      standeeMesh.rotation.set(0, Math.sin(spinAngle * 0.85) * 0.34, Math.sin(tClock * 2.2) * 0.04);
+      standeeMesh.rotation.set(0, Math.sin(spinAngle * 0.85) * 0.34, motionPreference.matches ? 0 : Math.sin(tClock * 2.2) * 0.04);
     } else if (customGlbGroup.visible){
       customGlbGroup.position.set(0, CH_Y1 + 0.88 + waveBob + prizeBounce * 0.26, 0);
       customGlbGroup.scale.setScalar(s);
@@ -1653,7 +1646,7 @@ function frame(now){
       activeRec.mesh.position.set(_wp.x, py, _wp.z + 0.55);
     }
 
-    if (!window.__freeze && Math.random() < dt * 3.6){
+    if (!window.__freeze && !motionPreference.matches && Math.random() < dt * 3.6){
       const T = TIERS[curItem.tier];
       fx.burst(fx.kira, 1, { origin: [_wp.x + (Math.random() - 0.5) * 1.4, py + (Math.random() - 0.4) * 1.0, _wp.z + 0.75], speed: 0.9, colors: T.fx, up: 0.8, life: 0.85, size: 0.65, ringR: 0 });
     }
@@ -1713,6 +1706,7 @@ scheduleFrame();
 onSceneExit(() => {
   contextLifecycle.dispose();
   scheduleFrame.dispose();
+  removeEventListener('resize', resize);
   toyCache.dispose();
   cleanupCustomMedia();
   curItem = null;
@@ -1721,7 +1715,12 @@ onSceneExit(() => {
   ink.dispose();
   renderer.dispose();
 });
-exposePerformanceProbe(scheduleFrame, [renderer]);
+exposePerformanceProbe(scheduleFrame, [renderer], window, contextLifecycle);
+// Opt-in visual QA: sample actual rendered root orientation, not a mock animation.
+if (window.__hpMeasure === true) window.__hpMotion = () => ({
+  reduced: motionPreference.matches, yaw: root.rotation.y, pitch: root.rotation.x
+});
+describeSoundControl(soundBtn);
 announceSceneReady('dropzone');
 </script>
 <script src="../site/detail.js"></script></body>

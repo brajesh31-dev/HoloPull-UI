@@ -1,7 +1,8 @@
 // holopull-engine.js — Shared HoloPull 3D Colorfigures Toon Engine, WebGL2 MRT Ink Pipeline, Anime VFX & Toy Sprite Loader
 import * as THREE from 'three';
 import { liveAudioOutput } from './audio-control.js';
-import { isParentCommand, normalizeWake, postSceneEvent, createResourceCache, onSceneExit } from './interaction.js';
+import { rendererDimensionLimit } from './webgl-lifecycle.js';
+import { isParentCommand, normalizeWake, postSceneEvent, createResourceCache, onSceneExit, captureRendererState } from './interaction.js';
 
 export const INK = '#3d2470';
 export const INK_COL = new THREE.Color(INK);
@@ -382,7 +383,7 @@ const RESOLVE_FRAG = /* glsl */`
       fragColor = vec4(linearToSRGB(uInk), alphaOut * uOpacity);
       return;
     }
-    float covOut = alphaOut * smoothstep(rIn + aa, rIn - aa, sdCss);
+    float covOut = alphaOut * (1.0 - smoothstep(rIn - aa, rIn + aa, sdCss));
     float z0 = texture(tNormDepth, vUv).a;
     float covInt = evalInner(vUv, sm, tx, scale);
     vec3 baseCol = (z0 > 0.001) ? sampleColor(vUv) : uInk;
@@ -459,7 +460,7 @@ export class InkPipeline {
     const rawMax = opts.maxDimPx || 1680;
     const rawSil = opts.silSigma ?? 1.85;
     this.ss = isGridMode ? Math.min(rawSS, 1.35) : rawSS;
-    this.maxDimPx = Math.min(isGridMode ? Math.min(rawMax, 960) : rawMax, renderer.capabilities?.maxTextureSize || rawMax);
+    this.maxDimPx = Math.min(isGridMode ? Math.min(rawMax, 960) : rawMax, rendererDimensionLimit(renderer));
     this.silSigma = isGridMode ? Math.min(rawSil, 1.55) : rawSil;
     this.partSigma = isGridMode ? Math.min(opts.partSigma ?? 1.25, 1.22) : (opts.partSigma ?? 1.25);
     this.sharpInner = !!opts.sharpInner;
@@ -554,6 +555,10 @@ export class InkPipeline {
     this.resolveMat.uniforms.uRes.value.set(this.w, this.h);
     this.resolveMat.uniforms.uSS.value = ss;
     this.resolveMat.uniforms.uInnerTap.value = (this.innerW * 0.5 * ss + 0.52 > 1.48) ? 2 : 1;
+    this.invalidate();
+  }
+  /** Reset dirty-region history after a resize or restored context. */
+  invalidate(){
     this._prevSc = null;
     this._needsFullClear = true;
   }
@@ -610,7 +615,8 @@ export class InkPipeline {
   render(scene, camera){
     if (this.disposed) return;
     const r = this.renderer;
-    const prevAuto = r.autoClear, prevRT = r.getRenderTarget();
+    const prevRT = r.getRenderTarget();
+    const restoreRenderer = captureRendererState(r, new THREE.Color(), new THREE.Vector4());
     const sc = this.computeScissor(scene, camera);
     if (sc && sc.empty){
       this._prevSc = null;
@@ -696,13 +702,7 @@ export class InkPipeline {
       this._needsFullClear = true;
       throw error;
     } finally {
-      // Restore the caller's target and auto-clear even if a render pass fails.
-      try {
-        if (r.getRenderTarget() !== prevRT) r.setRenderTarget(prevRT);
-        r.setScissorTest(false);
-      } finally {
-        r.autoClear = prevAuto;
-      }
+      restoreRenderer();
     }
   }
   /** Release only resources owned by this pipeline. Safe to call more than once. */
@@ -1034,14 +1034,14 @@ const HOLO_STICKER_FRAG = /* glsl */`
     float h2 = hash21(gId + 41.7);
     vec2 spP = gF - (vec2(h1, h2) - 0.5) * 0.44;
     float starD = max(abs(spP.x) + abs(spP.y) * 2.6, abs(spP.y) + abs(spP.x) * 2.6);
-    float spMask = smoothstep(0.32, 0.04, starD) * step(0.58 - uTier * 0.045, h2);
+    float spMask = (1.0 - smoothstep(0.04, 0.32, starD)) * step(0.58 - uTier * 0.045, h2);
     float spFlash = pow(max(0.0, sin(h1 * 6.283 + tilt.x * 6.8 + tilt.y * 5.4 + uTime * 1.9)), 5.0);
     float sparkle = spMask * spFlash;
 
     // Glossy diagonal vinyl laminate light reflection sweep!
     float gPos = diag1 + tilt.x * 0.52 - tilt.y * 0.38 + sin(uTime * 0.72) * 0.07;
-    float gloss = smoothstep(0.17, 0.015, abs(gPos - 0.11)) * 0.34
-                + smoothstep(0.07, 0.008, abs(gPos + 0.22)) * 0.19;
+    float gloss = (1.0 - smoothstep(0.015, 0.17, abs(gPos - 0.11))) * 0.34
+                + (1.0 - smoothstep(0.008, 0.07, abs(gPos + 0.22))) * 0.19;
 
     // Escalate foil intensity by rarity tier while keeping ALL 5 tiers unmistakably holographic vinyl!
     float tierGain = mix(0.68, 1.16, clamp((uTier - 1.0) / 4.0, 0.0, 1.0));
@@ -1091,13 +1091,13 @@ const HOLO_BACK_FRAG = /* glsl */`
     // Repeating diagonal mini 4-point star pattern
     vec2 pUv = fract(bUv * 9.0) - 0.5;
     float st = max(abs(pUv.x) + abs(pUv.y) * 2.2, abs(pUv.y) + abs(pUv.x) * 2.2);
-    float starPat = smoothstep(0.22, 0.12, st);
+    float starPat = (1.0 - smoothstep(0.12, 0.22, st));
     paper = mix(paper, vec3(0.76, 0.67, 0.94), starPat * 0.55);
 
     // Diagonal kiss-cut vinyl peel score line across sticker back!
     float dPeel = abs(dot(bUv - 0.5, vec2(0.707, 0.707)));
     float dash = step(0.35, fract(dot(bUv, vec2(-0.707, 0.707)) * 18.0));
-    float peelLine = smoothstep(0.007, 0.002, dPeel) * dash;
+    float peelLine = (1.0 - smoothstep(0.002, 0.007, dPeel)) * dash;
     paper = mix(paper, uInk, peelLine * 0.42);
 
     float ndv = clamp(dot(normalize(vNormal), normalize(vViewDir)), 0.0, 1.0);

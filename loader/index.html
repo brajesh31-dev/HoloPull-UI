@@ -68,10 +68,10 @@
 <meta name="robots" content="noindex, nofollow">
 </head>
 <body>
-<canvas id="gl" role="progressbar" aria-label="HoloPull Rail Loader" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"></canvas>
+<canvas id="gl" role="progressbar" aria-label="HoloPull Rail Loader" aria-describedby="hintText" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"></canvas>
 
 <div class="dock">
-  <button class="pill" id="statusPill" type="button" >
+  <button class="pill" id="statusPill" type="button" aria-label="Pause, resume or replay loading">
     <span class="dot spin" id="dot"></span>
     <span id="statusText">LOADING · 0% · 0 / 5 CAPSULES</span>
   </button>
@@ -80,7 +80,7 @@
     <button class="chip primary" id="reloadBtn" type="button">↻ Load again</button>
     <button class="chip" id="pauseBtn" type="button">❚❚ Pause</button>
     <button class="chip" id="speedBtn" type="button">⚡ Speed: 1×</button>
-    <button class="chip on" id="soundBtn" type="button" aria-pressed="true">🔊 Sound</button>
+    <button class="chip on" id="soundBtn" aria-label="Scene sound" type="button" aria-pressed="true">🔊 Sound</button>
   </div>
   <div class="hint" id="hintText">Drag along rail to scrub · Tap popped toys to inspect · Click anywhere for sound</div>
 </div>
@@ -89,8 +89,9 @@
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}
 </script>
 <script type="module">
-import { bindWebGLContexts } from '../engine/webgl-lifecycle.js';
-import { announceSceneReady, onSceneExit, isParentCommand, createFrameScheduler, createResourceCache, exposePerformanceProbe } from '../engine/interaction.js';
+import { bindWebGLContexts, createSceneRenderer, resizeSceneRenderer } from '../engine/webgl-lifecycle.js';
+import { announceSceneReady, onSceneExit, isParentCommand, createFrameScheduler, createResourceCache, exposePerformanceProbe, createLatestTimer } from '../engine/interaction.js';
+import { describeSoundControl } from '../engine/audio-control.js';
 import * as THREE from 'three';
 import {
   INK_COL, LIGHT, holoTime, TIERS, toonMat, InkPipeline, roundedBox, starShape,
@@ -115,7 +116,7 @@ const isTouchDevice = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent)
   || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
   || (matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) <= 1200);
 
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'high-performance' });
+const renderer = createSceneRenderer(THREE, { canvas, antialias: false, alpha: true, powerPreference: 'high-performance' }, 'loader');
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.autoClear = false;
 
@@ -322,9 +323,7 @@ function makeRailFillMat(partId){
 
 function resize(){
   const w = innerWidth, h = innerHeight;
-  const dpr = Math.min(devicePixelRatio, isTouchDevice ? 1.5 : 2);
-  renderer.setPixelRatio(dpr);
-  renderer.setSize(w, h, false);
+  const dpr = resizeSceneRenderer(renderer, w, h, Math.min(devicePixelRatio, isTouchDevice ? 1.5 : 2));
   camera.aspect = w / h;
   const aspect = w / h;
   const widthFactor = aspect < 0.68 ? 19.2 : 20.6;
@@ -802,11 +801,12 @@ function progressToTrainPos(p){
   return seg + 1 + (1 - rest) * 0.015 * Math.sin(rest * Math.PI);
 }
 
+const pillTimer = createLatestTimer();
 function bumpPill(){
   statusPill.classList.remove('bump');
   void statusPill.offsetWidth;
   statusPill.classList.add('bump');
-  setTimeout(() => statusPill.classList.remove('bump'), 280);
+  pillTimer.schedule(() => statusPill.classList.remove('bump'), 280);
 }
 
 function updateUI(){
@@ -1162,15 +1162,16 @@ let fpsSmooth = 60;
 
 const scheduleFrame = createFrameScheduler(frame);
 const contextLifecycle = bindWebGLContexts([canvas], scheduleFrame, {
-  onRestore: () => { ink._needsFullClear = true; }
+  onRestore: () => { ink.invalidate(); }
 });
 const isCanvasActive = watchCanvasActive(canvas, () => scheduleFrame());
+const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
 function frame(now){
   if (!isCanvasActive()) return;
   const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
   last = now;
   if (dt > 0.001) fpsSmooth += (1 / dt - fpsSmooth) * 0.1;
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reducedMotion = motionPreference.matches;
   tClock += dt;
   phaseT += dt;
   holoTime.value += dt;
@@ -1430,7 +1431,8 @@ function frame(now){
       const easeRamp = ramp * ramp * (3 - 2 * ramp);
       const tgtSpin = isHov ? 2.10 : (1.05 * easeRamp);
       b.spinVel = (b.spinVel ?? 0) + (tgtSpin - (b.spinVel ?? 0)) * Math.min(1, dt * 8.5);
-      b.spinAngle += dt * b.spinVel;
+      if (reducedMotion) b.spinVel = 0;
+      else b.spinAngle += dt * b.spinVel;
     }
     b.toyRec.setAngle(b.spinAngle);
     const s = Math.max(0.01, b.toyPop) * (1 + b.inspectBounce * 0.22 + (hoveredBallIdx === i ? 0.08 : 0));
@@ -1439,7 +1441,7 @@ function frame(now){
     b.toyRec.mesh.position.set(_wp.x, _wp.y + (b.toyCfg?.yOff || 0.44) * s + 0.12 + waveBob + b.inspectBounce * 0.26, _wp.z + 0.36);
   }
 
-  if (phase === 'popped' && !window.__freeze && Math.random() < dt * 6){
+  if (phase === 'popped' && !window.__freeze && !reducedMotion && Math.random() < dt * 6){
     const rx = SLOT_X[0] - 0.3 + Math.random() * (SLOT_X[4] - SLOT_X[0] + 0.6);
     fx.burst(fx.kira, 1, { origin: [rx, RAIL_BALL_Y + 0.3 + Math.random() * 1.1, 0.8], speed: 0.9, colors: TIERS[5].fx, up: 0.8, life: 0.85, size: 0.66, ringR: 0 });
   }
@@ -1521,8 +1523,10 @@ scheduleFrame();
 
 // Lifecycle boundary: initialized controls and permanent navigation cleanup.
 onSceneExit(() => {
+  pillTimer.clear();
   contextLifecycle.dispose();
   scheduleFrame.dispose();
+  removeEventListener('resize', resize);
   toyCache.dispose();
   clearPopTimers();
   isCanvasActive.dispose();
@@ -1530,7 +1534,12 @@ onSceneExit(() => {
   ink.dispose();
   renderer.dispose();
 });
-exposePerformanceProbe(scheduleFrame, [renderer]);
+exposePerformanceProbe(scheduleFrame, [renderer], window, contextLifecycle);
+// Opt-in visual QA: sample actual rendered root orientation, not a mock animation.
+if (window.__hpMeasure === true) window.__hpMotion = () => ({
+  reduced: motionPreference.matches, yaw: root.rotation.y, pitch: root.rotation.x
+});
+describeSoundControl(soundBtn);
 announceSceneReady('loader');
 </script>
 <script src="../site/detail.js"></script></body>

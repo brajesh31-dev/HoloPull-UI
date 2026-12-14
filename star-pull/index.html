@@ -52,6 +52,7 @@
   .star {width:44px;height:44px;background:#fff1a2;color:#36255e;border:2px solid;border-radius:50%;font-weight:bold}
   .star.on {background:#ffb8dc}
   .stars.locked .star{pointer-events:none}
+  #pull-error:not([hidden]){position:fixed;bottom:56px;left:50%;transform:translateX(-50%);max-width:90%;padding:8px 14px;border:2px solid var(--ink);border-radius:12px;background:#fffaf2;color:var(--ink);font-size:13px;text-align:center;z-index:20;pointer-events:none}
 
   /* ---------- pull overlay ---------- */
   #dim{position:fixed;inset:0;background:#3d2470;opacity:0;pointer-events:none;transition:opacity .5s var(--out),background-color .5s}
@@ -104,8 +105,9 @@
     <div class="mstage">
       <canvas id="mc" class="mcanvas" aria-hidden="true"></canvas>
     </div>
-    <p class="sr" id="sub">Loading toys…</p>
-    <div class="stars sr locked" id="stars" role="group" aria-label="How'd we do? Rate your order"></div>
+    <p class="sr" id="sub" role="status" aria-atomic="true">Loading toys…</p>
+    <p id="pull-error" role="status" hidden>Sticker could not load. Try another pull.</p>
+    <div class="stars sr locked" id="stars" role="group" aria-busy="true" aria-label="How'd we do? Rate your order"></div>
   </section>
   <div class="coll-dock">
     <div class="coll-pill" id="collPill" aria-live="polite">0 / 50 collected</div>
@@ -131,12 +133,12 @@
 }}
 </script>
 <script type="module">
-import { bindWebGLContexts } from '../engine/webgl-lifecycle.js';
-import { announceSceneReady, onSceneExit, isParentCommand, normalizeStars, normalizeWake, createFrameScheduler, createResourceCache, exposePerformanceProbe } from '../engine/interaction.js';
+import { bindWebGLContexts, createSceneRenderer, resizeSceneRenderer, rendererDimensionLimit } from '../engine/webgl-lifecycle.js';
+import { announceSceneReady, onSceneExit, isParentCommand, normalizeStars, normalizeWake, createFrameScheduler, createResourceCache, exposePerformanceProbe, captureRendererState, createLatestTimer } from '../engine/interaction.js';
 import * as THREE from 'three';
 import { STICKER_CATALOG, loadHoloSticker, emitComponentEvent, holoTime as stickerHoloTime } from '../engine/holopull-engine.js';
 
-const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
 const IS_GRID = new URLSearchParams(location.search).get('grid') === '1';
 if (IS_GRID) document.documentElement.classList.add('grid-mode');
 const $ = id => document.getElementById(id);
@@ -163,12 +165,18 @@ for (let i = 1; i <= 5; i++) {
   b.textContent = i + '★'; b.className = 'star'; b.dataset.n = i; b.setAttribute('aria-label', `Rate ${i} star${i>1?'s':''}`);
   b.addEventListener('mouseenter', () => !busy && paint(i));
   b.addEventListener('mouseleave', () => !busy && paint(0));
-  b.addEventListener('click', () => pull(i, b));
+  b.addEventListener('click', () => { if (b.getAttribute('aria-disabled') !== 'true') pull(i, b); });
   b.addEventListener('focus', () => !busy && paint(i));
   b.addEventListener('blur', () => !busy && paint(0));
   starsEl.append(b);
 }
 const starBtns = [...starsEl.children];
+function setStarsLocked(locked){
+  starsEl.classList.toggle('locked', locked);
+  starsEl.setAttribute('aria-busy', String(locked));
+  starBtns.forEach(button => button.setAttribute('aria-disabled', String(locked)));
+}
+setStarsLocked(true);
 function paint(n){ starBtns.forEach((b,k)=>b.classList.toggle('on', k < n)); paint3d(n); }
 
 /* ---------------- shared toon MRT material + supersampled clean ink pipeline ---------------- */
@@ -947,7 +955,7 @@ const MBO_FRAG = /* glsl */`
           vec2( 1.0,  0.0), vec2( 0.7071,  0.7071), vec2( 0.0,  1.0), vec2(-0.7071,  0.7071),
           vec2(-1.0,  0.0), vec2(-0.7071, -0.7071), vec2( 0.0, -1.0), vec2( 0.7071, -0.7071)
         );
-        float silSup = smoothstep(0.95, 0.65, sC.r);
+        float silSup = (1.0 - smoothstep(0.65, 0.95, sC.r));
         float r5[8];
         float best8 = silSup;
         for (int i = 0; i < 8; i++) {
@@ -1030,7 +1038,7 @@ const RESOLVE_FRAG = /* glsl */`
     float rOut = uOuterOut * scale;
     float rIn  = uOuterIn  * scale;
     float aa = 0.52 / uSS;
-    float covOut = smoothstep(rIn + aa, rIn - aa, sdCss) * smoothstep(-rOut - aa, -rOut + aa, sdCss);
+    float covOut = (1.0 - smoothstep(rIn - aa, rIn + aa, sdCss)) * smoothstep(-rOut - aa, -rOut + aa, sdCss);
 
     if (!inside) {
       outLinZ = uFar;
@@ -1128,7 +1136,7 @@ class InkPipeline {
     this.renderer = renderer;
     this.disposed = false;
     this.ss = opts.ss || 2.0;
-    this.maxDimPx = opts.maxDimPx || 1920;
+    this.maxDimPx = Math.min(opts.maxDimPx || 1920, rendererDimensionLimit(renderer));
     this.useMbo = !!opts.useMbo;
     this.silSigma1 = opts.silSigma ?? 1.50;
     this.intSigma1 = opts.intSigma ?? 1.25;
@@ -1296,6 +1304,7 @@ class InkPipeline {
 
   resize(cssW, cssH){
     if (this.disposed) return;
+    if (!Number.isFinite(cssW) || !Number.isFinite(cssH)) throw new RangeError('InkPipeline dimensions must be finite');
     if (this._sized && this.cssW === Math.max(1, cssW) && this.cssH === Math.max(1, cssH)) return;
     this._sized = true;
     this.cssW = Math.max(1, cssW);
@@ -1329,7 +1338,7 @@ class InkPipeline {
     let u0 = 1, v0 = 1, u1 = 0, v1 = 0;
     for (let i = 0; i < 8; i++){
       _scPt.set(i & 1 ? mx.x : mn.x, i & 2 ? mx.y : mn.y, i & 4 ? mx.z : mn.z).project(camera);
-      if (_scPt.z > 1.0 || _scPt.z < -1.0) return null;
+      if (!Number.isFinite(_scPt.x) || !Number.isFinite(_scPt.y) || !Number.isFinite(_scPt.z) || _scPt.z > 1.0 || _scPt.z < -1.0) return null;
       const u = _scPt.x * 0.5 + 0.5, v = _scPt.y * 0.5 + 0.5;
       if (u < u0) u0 = u; if (u > u1) u1 = u;
       if (v < v0) v0 = v; if (v > v1) v1 = v;
@@ -1349,8 +1358,8 @@ class InkPipeline {
   render(scene, camera, {simple = false, boundsObj = null} = {}){
     if (this.disposed) return;
     const r = this.renderer;
-    const prevAutoClear = r.autoClear;
     const prevTarget = r.getRenderTarget();
+    const restoreRenderer = captureRendererState(r, new THREE.Color(), new THREE.Vector4());
     const sc = this.computeScissor(boundsObj, camera);
     const doMbo = this.useMbo && !simple;
     const doPartSmooth = this.usePartSmooth && !simple;
@@ -1467,10 +1476,7 @@ class InkPipeline {
     }
     r.render(this.resolveScene, this.quadCam);
     } finally {
-      try {
-        r.setRenderTarget(prevTarget);
-        r.setScissorTest(false);
-      } finally { r.autoClear = prevAutoClear; }
+      restoreRenderer();
     }
   }
 
@@ -1486,8 +1492,7 @@ class InkPipeline {
 
 /* ---------------- main overlay three setup ---------------- */
 const canvas = $('gl');
-const renderer = new THREE.WebGLRenderer({canvas, antialias:false, alpha:true, powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const renderer = createSceneRenderer(THREE, {canvas, antialias:false, alpha:true, powerPreference:'high-performance'}, 'star-pull', 4);
 renderer.setClearColor(0x000000, 0);
 renderer.autoClear = false;
 
@@ -1517,7 +1522,7 @@ const heroInk = new InkPipeline(renderer, {
 
 function resize(){
   const w = innerWidth, h = innerHeight;
-  renderer.setSize(w, h, false);
+  resizeSceneRenderer(renderer, w, h, Math.min(devicePixelRatio, 2));
   camera.aspect = w / h;
   camBase.z = Math.max(7, 3.1 / (2 * Math.tan(THREE.MathUtils.degToRad(17.5)) * camera.aspect));
   camera.updateProjectionMatrix();
@@ -1587,8 +1592,7 @@ function styleCapsule(t){
 
 /* ---------------- the 3D capsule machine (inside the app, so it blurs with the UI) ---------------- */
 const mc = $('mc');
-const mRenderer = new THREE.WebGLRenderer({canvas: mc, antialias:false, alpha:true, powerPreference:'high-performance'});
-mRenderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const mRenderer = createSceneRenderer(THREE, {canvas: mc, antialias:false, alpha:true, powerPreference:'high-performance'}, 'star-pull', 4);
 mRenderer.setClearColor(0x000000, 0);
 mRenderer.autoClear = false;
 
@@ -1621,9 +1625,7 @@ let domeMat = null;
 function mResize(){
   const w = mc.clientWidth, h = mc.clientHeight;
   if (!w || !h) return;
-  const dpr = Math.min(devicePixelRatio, 2);
-  mRenderer.setPixelRatio(dpr);
-  mRenderer.setSize(w, h, false);
+  const dpr = resizeSceneRenderer(mRenderer, w, h, Math.min(devicePixelRatio, 2));
   mCam.aspect = w / h;
   mCam.updateProjectionMatrix();
   machineInk.resize(w, h);
@@ -2110,7 +2112,7 @@ function makeGhostMat(baseHex, boxEdge, boxLineW, topFadeY = 99.0){
           bCov = 1.0 - smoothstep(boxLineW - 0.65, boxLineW + 0.65, abs(sd - boxEdge.z) / fwB);
         }
         // Keep yellow collar crisp & un-tinted right where the cabinet top shoulder meets it
-        float collarClear = 1.0 - smoothstep(uTopFadeY - 0.10, uTopFadeY + 0.02, vLocal.y) * smoothstep(0.95, 0.55, abs(vLocal.x));
+        float collarClear = 1.0 - smoothstep(uTopFadeY - 0.10, uTopFadeY + 0.02, vLocal.y) * (1.0 - smoothstep(0.55, 0.95, abs(vLocal.x)));
         float lineM = max(bCov * 0.85, rim * 0.72);
         vec3 fillC = mix(uColor, vec3(1.0), 0.28 + fres * 0.25);
         vec3 col = mix(fillC, uInk, lineM);
@@ -2166,7 +2168,7 @@ let rattle = 0, thunk = 0, mT = 0;
 function pressStar(n){ starMeshes[n-1].userData.press = 1; rattle = 1; thunk = 1; mechBoost = 1; }
 function stepMachine(dt){
   mT += dt;
-  if (!window.__freeze){
+  if (!window.__freeze && !motionPreference.matches){
     const targetY = busy ? 0.08 : BASE_YAW + Math.sin(mT*0.50)*0.16 + tiltX*0.24;
     const targetX = busy ? 0 : tiltY*0.05;
     machine.rotation.y += (targetY - machine.rotation.y) * Math.min(1, dt*(busy ? 7 : 2.5));
@@ -2177,6 +2179,7 @@ function stepMachine(dt){
     floorShadow.scale.setScalar(1.0 - bob * 0.09);
     floorShadowMat.uniforms.uOp.value = 0.26 - bob * 0.055;
   } else {
+    if (motionPreference.matches && !window.__freeze){ machine.rotation.y = busy ? 0.08 : BASE_YAW; machine.rotation.x = 0; }
     machine.position.y = 0.16;
     machine.rotation.z = 0;
     floorShadow.scale.setScalar(1.0);
@@ -2277,7 +2280,7 @@ const rays = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.ShaderMat
       float fw = min(0.25, max(fwidth(s), 0.002));
       float band = clamp(smoothstep(0.5 - fw, 0.5 + fw, f) * (1.0 - smoothstep(1.0 - fw, 1.0, f)), 0.0, 1.0);
       vec3 col = holo > .5 ? holoRay(floor(s)) : c1;
-      float fade = smoothstep(.5, .04, r);
+      float fade = (1.0 - smoothstep(.04, .5, r));
       gl_FragColor = vec4(col, band * a * fade);
       #include <colorspace_fragment>
     }`,
@@ -2906,6 +2909,8 @@ const toyResources = createResourceCache({
 const availableIds = new Set();
 const collected = new Set();
 const lastPulledByTier = {};
+const collectionBumpTimer = createLatestTimer(), revealHintTimer = createLatestTimer(), collectionUpdateTimer = createLatestTimer();
+let sceneExited = false;
 
 function updateCollPill(bump = false){
   const el = $('collPill');
@@ -2917,7 +2922,7 @@ function updateCollPill(bump = false){
     el.classList.remove('bump');
     void el.offsetWidth;
     el.classList.add('bump');
-    setTimeout(() => el.classList.remove('bump'), 420);
+    collectionBumpTimer.schedule(() => el.classList.remove('bump'), 420);
   }
 }
 
@@ -3051,23 +3056,41 @@ function screenWorld(x, y){
 const CAPS = 1.3;   // capsule size once it's front and center
 
 async function pull(starN, btn, forcedToyId = null){
-  if (busy || !availableIds.size) return;
+  if (sceneExited || busy || !availableIds.size || result.classList.contains('show')) return;
   busy = true;
   lastStar = starN;
+  $('pull-error').hidden = true;
+  revealHintTimer.clear();
+  $('hint').classList.remove('show');
   const toy = (forcedToyId && toyById[forcedToyId] && availableIds.has(forcedToyId))
     ? toyById[forcedToyId]
     : rollRandomToy(starN);
   const n = toy.tier;
+  const T = TIERS[n];
+  // Resolve the sticker before entering the opening choreography: a failed asset
+  // can now leave the machine untouched and retry the cache on the next pull.
+  setStarsLocked(true);
+  let loadedToy;
+  try {
+    loadedToy = await ensureToyLoaded(toy);
+  } catch {
+    if (!sceneExited) {
+      setStarsLocked(false);
+      $('pull-error').hidden = false;
+      paint(0);
+      btn?.focus({preventScroll:true});
+    }
+    busy = false;
+    return;
+  }
+  if (sceneExited) { busy = false; return; }
   current = n;
   currentToy = toy;
-  const T = TIERS[n];
-  // Kick off turntable atlas fetch immediately while dome rattles & capsule drops (hidden behind 3s+ of FX!)
-  const toyReady = ensureToyLoaded(toy);
-  starsEl.classList.add('locked'); paint(starN);
+  paint(starN);
   pressStar(starN);
   styleCapsule(T); camera.position.copy(camBase); capsule.rotation.set(0, 0, 0);
 
-  if (RM){
+  if (motionPreference.matches){
     await wait(200);
     app.classList.add('recede'); dim.style.backgroundColor = T.dimCol; dim.style.opacity = T.dim;
     capsule.visible = true; capsule.position.set(0,0,0); capsule.scale.setScalar(CAPS);
@@ -3124,7 +3147,7 @@ async function pull(starN, btn, forcedToyId = null){
     capsule.rotation.y = 0;
     await OPEN[n]();
   }
-  currentObj = await toyReady;
+  currentObj = loadedToy;
   await reveal(toy, currentObj);
   busy = false;
 }
@@ -3369,7 +3392,7 @@ async function reveal(toy, p){
   const T = TIERS[n];
   const initRot = p.userData.isTurntable ? -0.18 : -0.6;
   p.visible = true; p.position.set(0, PRIZE_Y, 0); p.rotation.set(0, initRot, 0);
-  if (RM){
+  if (motionPreference.matches){
     p.scale.setScalar(1); doFlash(0.15, 300);
   } else if (n === 1){
     p.scale.setScalar(1); p.position.y = 4;
@@ -3396,7 +3419,7 @@ async function reveal(toy, p){
     stars: n, id: toy.id, name: toy.name, tier: toy.tier, line: toy.line,
     isNew, collected: collected.size, total: CATALOG.length,
   });
-  $('hint').classList.add('show'); setTimeout(() => $('hint').classList.remove('show'), 2400);
+  $('hint').classList.add('show'); revealHintTimer.schedule(() => $('hint').classList.remove('show'), 2400);
   $('again').focus({preventScroll:true});
 }
 
@@ -3405,13 +3428,13 @@ $('again').addEventListener('click', async () => {
   result.inert = true; result.classList.remove('show'); canvas.classList.remove('live');
   const p = currentObj, u = rays.material.uniforms, a0 = u.a.value;
   const su = speedLines.material.uniforms, sa0 = su.a.value;
-  await tween(RM ? 150 : 380, e => { p.scale.setScalar(1 - e); u.a.value = a0*(1-e); su.a.value = sa0*(1-e); }, easeInCubic);
+  await tween(motionPreference.matches ? 150 : 380, e => { p.scale.setScalar(1 - e); u.a.value = a0*(1-e); su.a.value = sa0*(1-e); }, easeInCubic);
   p.visible = false;
   if (p.userData.tt) p.userData.tt.quad.visible = false;
   glow.material.opacity = 0; crackBeam.material.uniforms.a.value = 0; impactMesh.material.uniforms.a.value = 0;
   dim.style.opacity = 0; app.classList.remove('recede');
-  if (lastRevealWasNew) { setTimeout(() => updateCollPill(true), 220); lastRevealWasNew = false; }
-  hoverN = 0; paint(0); starsEl.classList.remove('locked');
+  if (lastRevealWasNew) { collectionUpdateTimer.schedule(() => updateCollPill(true), 220); lastRevealWasNew = false; }
+  hoverN = 0; paint(0); setStarsLocked(false);
   starBtns[(lastStar || 1) - 1].focus({preventScroll:true});
   busy = false;
 });
@@ -3485,7 +3508,7 @@ function renderMain(){
 
 const scheduleFrame = createFrameScheduler(frame);
 const contextLifecycle = bindWebGLContexts([canvas, mc], scheduleFrame, {
-  onRestore: () => { heroInk._needsFullClear = true; machineInk._needsFullClear = true; }
+  onRestore: () => { /* Both Star Pull pipelines clear their targets on every pass. */ }
 });
 let _spVis = true, _spActive = !document.hidden, _spHotUntil = performance.now() + 2600, _spLastR = 0, _spCoolT = 0;
 function _markSpHot(ms = 5500){
@@ -3542,7 +3565,7 @@ function frame(now){
   crackBeam.material.uniforms.t.value = holoTime.value;
 
   const p = currentObj;
-  if (p && p.visible && !busy && !dragging && !window.__freeze){
+  if (p && p.visible && !busy && !dragging && !window.__freeze && !motionPreference.matches){
     bobT += realDt;
     if (p.userData.isSticker){
       if (Math.abs(spinVel) > 0.25){
@@ -3563,6 +3586,7 @@ function frame(now){
     }
     p.position.y = PRIZE_Y + Math.sin(bobT*2)*0.05;
   }
+  if (motionPreference.matches) shake = punch = 0;
   shake *= Math.pow(0.0008, realDt); punch *= Math.pow(0.002, realDt);
   camera.position.set(camBase.x + (Math.random()-.5)*shake, camBase.y + (Math.random()-.5)*shake, camBase.z - punch);
   if (!window.__norender){
@@ -3621,11 +3645,12 @@ function warmupMainGpu(){
 probeAvailableToys().then(async () => {
   // Preload 1 turntable immediately so spriteScene shader warms cleanly, rest stream on-demand during capsule drops!
   const firstTT = CATALOG.find(t => t.kind === 'tt' && availableIds.has(t.id));
-  if (firstTT) await ensureToyLoaded(firstTT);
+  if (firstTT) { try { await ensureToyLoaded(firstTT); } catch { /* Retry on demand; do not lock the machine. */ } }
+  if (sceneExited) return;
   if (!window.__norender) warmupMainGpu();
   updateCollPill(false);
   $('sub').textContent = `Tap a star to pull from its rarity pool (${availableIds.size} toys)`;
-  starsEl.classList.remove('locked');
+  if (!busy) setStarsLocked(false);
   window.__ready = availableIds.size;
 });
 
@@ -3757,8 +3782,12 @@ window.__setMachineRot = (ry = BASE_YAW, rx = 0) => {
 
 // Lifecycle boundary: initialized controls and permanent navigation cleanup.
 onSceneExit(() => {
+  sceneExited = true;
+  collectionBumpTimer.clear(); revealHintTimer.clear(); collectionUpdateTimer.clear();
   contextLifecycle.dispose();
   scheduleFrame.dispose();
+  removeEventListener('resize', resize);
+  removeEventListener('resize', mResize);
   toyResources.dispose();
   for (const id of Object.keys(toyObjs)) delete toyObjs[id];
   _spActive = false;
@@ -3770,7 +3799,11 @@ onSceneExit(() => {
   renderer.dispose();
   mRenderer.dispose();
 });
-exposePerformanceProbe(scheduleFrame, [renderer, mRenderer]);
+exposePerformanceProbe(scheduleFrame, [renderer, mRenderer], window, contextLifecycle);
+// Opt-in visual QA: sample actual rendered root orientation, not a mock animation.
+if (window.__hpMeasure === true) window.__hpMotion = () => ({
+  reduced: motionPreference.matches, yaw: machine.rotation.y, pitch: machine.rotation.x
+});
 announceSceneReady('star-pull');
 </script>
 <script src="../site/detail.js"></script></body>
