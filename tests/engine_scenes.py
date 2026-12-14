@@ -122,7 +122,7 @@ def check_scene(browser, slug):
           }
         })()""")
         page.goto(BASE + "/" + slug + "/index.html?hp-muted=1")
-        page.wait_for_function("window.__hpReadMetrics && __hpReadMetrics().scheduler.callbacks >= 3 && __hpReadMetrics().renderers.some(r=>r.frame>0)",timeout=60000)
+        page.wait_for_function("window.__ready && window.__hpReadMetrics && __hpReadMetrics().scheduler.callbacks >= 3 && __hpReadMetrics().renderers.some(r=>r.frame>0)",timeout=60000)
         if slug == "star-pull":
             page.wait_for_function("window.__ready > 0",timeout=60000)
             # Star Pull intentionally skips the idle hero canvas, and freezes the
@@ -151,9 +151,12 @@ def check_scene(browser, slug):
             const timer=setTimeout(()=>reject(Error(name+' timeout')),20000);
             canvas.addEventListener(name,()=>{clearTimeout(timer);resolve();},{once:true});
           });
+          // Drain queued shader and draw work before simulating a device reset.
+          const settle=()=>contexts.forEach(({gl})=>gl.finish());
           const started=draws();
           await until(()=>draws().every((n,i)=>n>started[i]));
           for(let cycle=0;cycle<2;cycle++){
+            settle();
             for(const {canvas,ext} of contexts){
               const lost=event(canvas,'webglcontextlost');ext.loseContext();await lost;
             }
@@ -172,6 +175,7 @@ def check_scene(browser, slug):
             }
             await until(()=>read().context.lost===0&&!read().scheduler.paused&&read().scheduler.callbacks>stopped+1&&draws().every((n,i)=>n>before[i]));
           }
+          settle();
           const recovered=read(), recoveredDraws=draws();
           dispatchEvent(new PageTransitionEvent('pagehide',{persisted:false}));
           const stopped=read().scheduler.callbacks;

@@ -1,6 +1,6 @@
 # HoloPull UI
 
-Fourteen interactive browser components maintained by Brajesh Kumar.
+Fourteen interactive browser components by [Brajesh Kumar](https://github.com/brajesh31-dev).
 
 ## Local preview
 
@@ -26,4 +26,4 @@ Run `npm run build` to stage the static site locally using `build.mjs`. GitHub P
 
 ## License
 
-[MIT License](LICENSE) · [Applicable distribution notices](THIRD-PARTY-NOTICES.txt)
+[MIT License](LICENSE)
