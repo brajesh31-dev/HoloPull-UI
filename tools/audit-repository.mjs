@@ -27,8 +27,13 @@ const json = p => JSON.parse(readFileSync(join(root,p),'utf8'));
 const registry = json('registry.json');
 const pkg = json('package.json');
 assert.equal(pkg.private,true,'Package publication guard must remain active');
-assert.ok(pkg.files.includes('THIRD-PARTY-NOTICES.txt'),'Distribution notice must be staged');
-assert.ok(readFileSync(join(root,'THIRD-PARTY-NOTICES.txt'),'utf8').includes('The above copyright notice and this permission notice shall be included'),'Required MIT notice missing');
+assert.ok(pkg.files.includes('LICENSE'),'Distribution notice must be staged');
+assert.match(pkg.author, /^Brajesh Kumar \(/);
+const license = readFileSync(join(root,'LICENSE'),'utf8');
+for (const holder of ['Brajesh Kumar','Justin Fink (finktheartist)']) {
+  assert.ok(license.includes('Copyright (c) 2026 '+holder),'Missing copyright in LICENSE');
+}
+assert.equal(license.split('The above copyright notice and this permission notice shall be included').length,3);
 const temp = mkdtempSync(join(tmpdir(),'hp-audit-'));
 const digestGroups = new Map(), hosts = new Map(), versions = new Set();
 let js = 0, inline = 0, html = 0, refs = 0;

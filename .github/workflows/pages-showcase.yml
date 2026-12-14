@@ -46,7 +46,6 @@ jobs:
       - name: Verify distribution notices in staged output
         run: |
           cmp LICENSE _pages/LICENSE
-          cmp THIRD-PARTY-NOTICES.txt _pages/THIRD-PARTY-NOTICES.txt
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa
         with:
           path: _pages
