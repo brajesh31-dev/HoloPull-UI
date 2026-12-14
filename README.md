@@ -30,7 +30,10 @@ HoloPull UI provides fourteen browser-native custom elements: six WebGL scenes a
 - **File selection:** Dropzone includes a browse alternative. Treat the scene as UI, not a backend upload or a file-validation boundary.
 - **State that your app owns:** listen for `holopull-event`, read `detail`, and use the documented wrapper methods once `whenReady()` resolves. [See the event contract](docs/COMPONENT-API.md).
 
-[Try the gallery](https://brajesh31-dev.github.io/HoloPull-UI/) · [Open the custom-element demo](https://brajesh31-dev.github.io/HoloPull-UI/demo-elements.html) · [Browse integration examples](docs/INTEGRATION.md)
+[Try the gallery](https://brajesh31-dev.github.io/HoloPull-UI/) · [Open the custom-element demo](https://brajesh31-dev.github.io/HoloPull-UI/demo-elements.html) · [Try Motion Brake](https://brajesh31-dev.github.io/HoloPull-UI/docs/examples/motion-brake.html) · [Browse integration examples](docs/INTEGRATION.md)
+
+
+Motion Brake is a standalone documentation example, not one of the fourteen exported elements. It demonstrates keyboard-controlled playback speed, pause, and reduced-motion behavior. [View its source](docs/examples/motion-brake.html).
 
 ## Quick start
 
