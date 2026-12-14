@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+# Development preview: HTML robots metadata requests noindex, nofollow.

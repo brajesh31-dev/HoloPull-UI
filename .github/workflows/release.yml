@@ -1,0 +1,75 @@
+name: Create verified stable GitHub release
+on:
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: holopull-stable-release
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.repository == 'brajesh31-dev/HoloPull-UI' && github.ref == 'refs/heads/main' && vars.RELEASE_APPROVED_SHA == github.sha
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Require successful commit-scoped CI
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for workflow in source-check.yml engine-check.yml component-check.yml distribution.yml codeql.yml; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/runs?head_sha=$GITHUB_SHA&event=push&per_page=1" \
+              | jq -e '.workflow_runs[0] | .status == "completed" and .conclusion == "success"' >/dev/null
+          done
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24
+      - name: Build deterministic candidate and verify contents
+        run: |
+          set -euo pipefail
+          npm run check:foundation
+          npm run dist
+          VERSION="$(node -p "require('./package.json').version")"
+          [[ "$VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+          cd "dist/$VERSION"
+          sha256sum -c SHA256SUMS
+          python3 ../../tools/install.py . "$(sha256sum installer.json | cut -d' ' -f1)" holopull-toggle "$RUNNER_TEMP/installed"
+          cmp "$RUNNER_TEMP/installed/LICENSE" ../../LICENSE
+          cmp "$RUNNER_TEMP/installed/NOTICE.md" ../../NOTICE.md
+          printf '%s\n' "$VERSION" > version.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: verified-release
+          path: dist/
+          if-no-files-found: error
+  release:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: verified-release
+          path: artifacts
+      - name: Publish immutable versioned release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mapfile -t versions < <(find artifacts -name version.txt -type f)
+          test "${#versions[@]}" -eq 1
+          VERSION="$(cat "${versions[0]}")"
+          [[ "$VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+          cd "artifacts/$VERSION"
+          sha256sum -c SHA256SUMS
+          gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "HoloPull UI v$VERSION" --notes "Verified browser bundle, npm-format tarball, installer manifest and SHA-256 checksums. Registry publication is independent." \
+            "holopull-$VERSION.zip" "holopull-$VERSION.tgz" installer.json SHA256SUMS
+          gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" --json url,tagName,assets >> "$GITHUB_STEP_SUMMARY"

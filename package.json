@@ -1,0 +1,93 @@
+{
+  "name": "holopull",
+  "author": "Brajesh Kumar (https://github.com/brajesh31-dev)",
+  "version": "1.2.0",
+  "description": "Fourteen interactive browser components: six WebGL scenes and eight CSS controls.",
+  "type": "module",
+  "main": "./holopull.js",
+  "exports": {
+    ".": {
+      "types": "./holopull.d.ts",
+      "default": "./holopull.js"
+    },
+    "./engine": "./engine/holopull-engine.js",
+    "./stickers/catalog.json": "./stickers/catalog.json",
+    "./registry.json": "./registry.json"
+  },
+  "files": [
+    "holopull.js",
+    "engine/",
+    "stickers/",
+    "index.html",
+    "stage.html",
+    "demo-elements.html",
+    "LICENSE",
+    "README.md",
+    "registry.json",
+    "assets/",
+    "robots.txt",
+    "site/",
+    "gallery/",
+    "favicon.svg",
+    "star-pull/",
+    "toggle/",
+    "dropzone/",
+    "claw/",
+    "loader/",
+    "plunger/",
+    "orbit-dial/",
+    "prism-meter/",
+    "piston-slider/",
+    "turbine-dial/",
+    "gear-stepper/",
+    "vault-lock/",
+    "signal-lever/",
+    "capsule-carousel/",
+    "holopull.d.ts",
+    "custom-elements.json",
+    "docs/",
+    "NOTICE.md",
+    "CHANGELOG.md",
+    "SECURITY.md",
+    "SUPPORT.md",
+    "CONTRIBUTING.md",
+    "CODE_OF_CONDUCT.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/brajesh31-dev/HoloPull-UI.git"
+  },
+  "license": "MIT",
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "python -m http.server 8080 --bind 127.0.0.1",
+    "test": "node --test tests/*.test.mjs",
+    "check:repository": "node tools/audit-repository.mjs",
+    "check:foundation": "npm run check:repository && npm run check:api && npm test",
+    "test:engine": "node --test tests/engine.test.mjs",
+    "check:api": "node tools/api.mjs --check",
+    "dist": "python tools/package.py",
+    "check:consumers": "node tools/consumers/test.mjs"
+  },
+  "homepage": "https://brajesh31-dev.github.io/HoloPull-UI/",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "types": "./holopull.d.ts",
+  "customElements": "./custom-elements.json",
+  "keywords": [
+    "web-components",
+    "custom-elements",
+    "webgl",
+    "threejs",
+    "interactive-ui",
+    "mechanical-ui",
+    "animation",
+    "holopull",
+    "brajesh31-dev"
+  ],
+  "bugs": {
+    "url": "https://github.com/brajesh31-dev/HoloPull-UI/issues"
+  }
+}

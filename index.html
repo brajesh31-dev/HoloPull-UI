@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>HoloPull UI · Interactive Web Components</title>
+<meta name="description" content="HoloPull UI development preview: fourteen browser-native components, including six cel-shaded WebGL2 scenes and eight CSS controls.">
+<meta property="og:title" content="HoloPull UI · Interactive Web Components">
+<meta property="og:description" content="HoloPull UI development preview: fourteen browser-native components, including six cel-shaded WebGL2 scenes and eight CSS controls.">
+<meta property="og:site_name" content="HoloPull">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://brajesh31-dev.github.io/HoloPull-UI/assets/grid-preview.png">
+<meta property="og:image:alt" content="HoloPull development showcase gallery preview">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="HoloPull UI · Interactive Web Components">
+<meta name="twitter:description" content="HoloPull UI development preview: fourteen browser-native components, including six cel-shaded WebGL2 scenes and eight CSS controls.">
+<meta name="twitter:image" content="https://brajesh31-dev.github.io/HoloPull-UI/assets/grid-preview.png">
+<meta name="twitter:image:alt" content="HoloPull development showcase gallery preview">
+<link rel="icon" type="image/svg+xml" href="./assets/brand/icon.svg">
+<link rel="canonical" href="https://brajesh31-dev.github.io/HoloPull-UI/">
+<meta property="og:url" content="https://brajesh31-dev.github.io/HoloPull-UI/">
+<meta name="robots" content="noindex, nofollow">
+<meta name="author" content="Brajesh Kumar">
+<link rel="stylesheet" href="./site/showcase.css">
+<script type="module" src="./site/gallery.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#library">Skip to components</a>
+<div class="wrap">
+  <nav class="site-nav" aria-label="Main navigation">
+    <a class="wordmark" href="./"><b aria-hidden="true">H/</b>HoloPull</a>
+    <div class="nav-links"><a href="#library">Components</a><a href="./stage.html">Stage</a><a href="./demo-elements.html">Playground</a><a href="#quickstart">Quickstart</a></div>
+    <div class="nav-actions"><a class="pill" href="./README.md">Docs</a><a class="pill" href="https://github.com/brajesh31-dev/HoloPull-UI">GitHub ↗</a></div>
+  </nav>
+  <header class="hero">
+    <div class="hero-content">
+      <p class="eyebrow">HoloPull / Browser components</p>
+      <h1>Controls that <span>feel like toys.</span></h1>
+      <p class="lede">Six cel-shaded 3D scenes and eight CSS controls. Pull a star, grab a prize or spin a dial, right here in your browser.</p>
+      <div class="links"><a class="pill primary" href="#library">Explore components ↓</a><a class="pill" href="#quickstart">Start building ↗</a></div>
+    </div>
+    <div class="hero-art">
+      <button type="button" class="pill art-action" id="hero-fx" disabled>Next sticker ✦</button>
+      <div class="orbit" aria-hidden="true"><div class="impact-mark"><img id="sticker" src="./stickers/astro-bunny.webp" alt="Astro bunny"></div></div><div class="art-label">HoloPull / 037<span>STICKER COLLECTION</span></div>
+    </div>
+  </header>
+  <section class="stats" aria-label="Library statistics">
+<div><strong>14</strong><span>Interactive components</span></div><div><strong>6</strong><span>WebGL scenes</span></div><div><strong>50</strong><span>Holographic stickers</span></div><div><strong>78</strong><span>Sound effects</span></div>  </section>
+  <main id="library" tabindex="-1">
+    <div class="section-heading"><div><p class="eyebrow">01 / Component library</p><h2>Find your next interaction.</h2><p>Try each component in place, filter by purpose, or open a standalone demo.</p></div><button type="button" class="pill" id="masterMute" aria-pressed="false">Mute scenes</button></div>
+    <section class="library-toolbar" aria-label="Find components">
+      <div class="search-row"><div class="field"><label for="component-search">Search components</label><input id="component-search" type="search" placeholder="Search by name, tag or purpose…" autocomplete="off"></div>
+        <div class="field category-field"><label for="component-category">Category</label><select id="component-category"><option value="all">All categories</option><option value="inputs">Inputs &amp; forms</option><option value="navigation">Selection</option><option value="feedback">Feedback &amp; status</option><option value="interaction">Rich interactions</option></select></div>
+        <button class="pill" type="button" id="reset-filters">Reset filters</button>
+      </div>
+      <div class="filters" role="group" aria-label="Collection">
+        <button class="pill active" type="button" data-filter="all" aria-pressed="true">All demos</button>
+        <button class="pill" type="button" data-filter="v2" aria-pressed="false">WebGL scenes</button>
+        <button class="pill" type="button" data-filter="v1" aria-pressed="false">CSS controls</button>
+<p class="result-count" id="result-count" role="status" aria-atomic="true">14 demos</p>
+      </div>
+    </section>
+    <div class="empty-results" id="empty-results" hidden><p>No demos match those filters.</p><button class="pill" type="button" id="clear-empty">Show all demos</button></div>
+
+<section id="v2"><div class="sec-head"><h2>WebGL scenes</h2><span>Interactive 3D · WebGL2 required</span></div><div class="grid"></div></section>
+<section id="v1"><div class="sec-head"><h2>CSS controls</h2><span>No WebGL required</span></div><div class="grid"></div></section>
+<section class="install" id="quickstart"><p class="eyebrow">02 / Quickstart</p><h2>Use a component.</h2>
+<div class="install-grid"><div class="install-card"><h3>01 / Serve the project</h3><p>Run this from the project folder and open http://localhost:8080/.</p><code>python -m http.server 8080 --bind 127.0.0.1</code></div>
+<div class="install-card"><h3>02 / Add a tag</h3><pre>&lt;script type="module" src="./holopull.js"&gt;&lt;/script&gt;
+&lt;holopull-toggle&gt;&lt;/holopull-toggle&gt;</pre><a href="./demo-elements.html">Component API ↗</a></div></div></section>
+</main>
+<footer class="site-footer"><div>HoloPull · Brajesh Kumar</div><div class="footer-links"><a href="./registry.json">Registry</a><a href="./LICENSE">MIT license</a><a href="./README.md">Docs</a></div></footer>
+</div></body></html>

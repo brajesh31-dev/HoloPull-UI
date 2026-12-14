@@ -1,0 +1,177 @@
+name: Publish verified registry package
+on:
+  workflow_dispatch:
+    inputs:
+      version_tag:
+        description: Existing stable GitHub Release tag
+        required: true
+        type: string
+      destination:
+        description: Registry destination
+        required: true
+        type: choice
+        options: [github, npm]
+permissions: {}
+concurrency:
+  group: holopull-registry-${{ inputs.destination }}-${{ inputs.version_tag }}
+  cancel-in-progress: false
+env:
+  RELEASE_TAG: ${{ inputs.version_tag }}
+  DESTINATION: ${{ inputs.destination }}
+jobs:
+  build:
+    if: github.repository == 'brajesh31-dev/HoloPull-UI' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Verify stable release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$RELEASE_TAG" | jq -e '.draft == false and .prerelease == false and .published_at != null'
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          ref: refs/tags/${{ inputs.version_tag }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24.14.0
+          package-manager-cache: false
+      - name: Pack and smoke-test isolated public manifest
+        env:
+          APPROVED_SHA: ${{ vars.RELEASE_APPROVED_SHA }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$APPROVED_SHA"
+          npm run check:foundation
+          npm run dist
+          VERSION="${RELEASE_TAG#v}"
+          (cd "dist/$VERSION" && sha256sum -c SHA256SUMS)
+          export STAGE="$RUNNER_TEMP/stage"
+          mkdir -p "$STAGE" "$RUNNER_TEMP/verified"
+          tar -xzf "dist/$VERSION/holopull-$VERSION.tgz" --strip-components=1 -C "$STAGE"
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const file=process.env.STAGE+'/package.json';
+          const pkg=JSON.parse(fs.readFileSync(file,'utf8'));
+          if(pkg.private!==true||pkg.name!=='holopull'||'v'+pkg.version!==process.env.RELEASE_TAG||!fs.existsSync(process.env.STAGE+'/LICENSE')||!fs.existsSync(process.env.STAGE+'/NOTICE.md')) throw Error('Unexpected package');
+          delete pkg.private;
+          delete pkg.scripts;
+          if(process.env.DESTINATION==='github'){
+            pkg.name='@brajesh31-dev/holopull';
+            pkg.publishConfig={registry:'https://npm.pkg.github.com/'};
+          }else if(process.env.DESTINATION==='npm'){
+            pkg.publishConfig={registry:'https://registry.npmjs.org/',access:'public'};
+          }else throw Error('Unknown registry');
+          fs.writeFileSync(file,JSON.stringify(pkg,null,2)+'\n');
+          JS
+          cd "$STAGE"
+          npm pack --offline --ignore-scripts --pack-destination "$RUNNER_TEMP/verified"
+          cd "$RUNNER_TEMP/verified"
+          shopt -s nullglob
+          files=(*.tgz)
+          test "${#files[@]}" -eq 1
+          mv "${files[0]}" verified.tgz
+          sha256sum verified.tgz > SHA256SUMS
+          mkdir "$RUNNER_TEMP/consumer"
+          cd "$RUNNER_TEMP/consumer"
+          printf '{"private":true}\n' > package.json
+          npm install --offline --ignore-scripts --no-audit --no-fund "$RUNNER_TEMP/verified/verified.tgz"
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          const name=process.env.DESTINATION==='github'?'@brajesh31-dev/holopull':'holopull';
+          const pkg=JSON.parse(fs.readFileSync('node_modules/'+name+'/package.json','utf8'));
+          assert.equal('v'+pkg.version,process.env.RELEASE_TAG);
+          assert.equal(pkg.name,name);
+          assert.equal(Object.keys((await import(name)).HOLOPULL_COMPONENTS).length,14);
+          for(const key of Object.keys(pkg.exports)) assert.ok(import.meta.resolve(name+(key==='.'?'':key.slice(1))));
+          JS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: verified-package
+          path: ${{ runner.temp }}/verified
+          if-no-files-found: error
+  github:
+    needs: build
+    if: inputs.destination == 'github'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24.14.0
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: verified-package
+      - name: Publish scoped package and confirm integrity
+        env:
+          NODE_AUTH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          sha256sum -c SHA256SUMS
+          export NPM_CONFIG_USERCONFIG="$(mktemp "$RUNNER_TEMP/holopull-npmrc.XXXXXX")"
+          trap 'rm -f -- "$NPM_CONFIG_USERCONFIG"' EXIT
+          chmod 600 "$NPM_CONFIG_USERCONFIG"
+          printf '%s\n' '//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}' > "$NPM_CONFIG_USERCONFIG"
+          REGISTRY=https://npm.pkg.github.com/
+          PACKAGE="@brajesh31-dev/holopull@${RELEASE_TAG#v}"
+          EXPECTED="sha512-$(openssl dgst -sha512 -binary verified.tgz | openssl base64 -A)"
+          CURRENT="$(npm view "$PACKAGE" dist.integrity --registry "$REGISTRY" --prefer-online 2>"$RUNNER_TEMP/view.log")" || { grep -q E404 "$RUNNER_TEMP/view.log" || exit 1; CURRENT=''; }
+          if [ "$CURRENT" = "$EXPECTED" ]; then exit 0; fi
+          test -z "$CURRENT"
+          npm publish ./verified.tgz --ignore-scripts --registry "$REGISTRY"
+          for delay in 0 3 6 12; do
+            sleep "$delay"
+            if [ "$(npm view "$PACKAGE" dist.integrity --registry "$REGISTRY" --prefer-online 2>/dev/null || true)" = "$EXPECTED" ]; then
+              echo "Verified $PACKAGE integrity" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+          done
+          exit 1
+  npm:
+    needs: build
+    if: inputs.destination == 'npm'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24.14.0
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: verified-package
+      - name: Publish using configured npm Trusted Publishing
+        run: |
+          set -euo pipefail
+          sha256sum -c SHA256SUMS
+          REGISTRY=https://registry.npmjs.org/
+          PACKAGE="holopull@${RELEASE_TAG#v}"
+          EXPECTED="sha512-$(openssl dgst -sha512 -binary verified.tgz | openssl base64 -A)"
+          if ! npm view holopull name --registry "$REGISTRY" --prefer-online; then
+            echo 'Verify registry ownership and establish authorized first publication before configuring Trusted Publishing.' >&2
+            exit 1
+          fi
+          CURRENT="$(npm view "$PACKAGE" dist.integrity --registry "$REGISTRY" --prefer-online 2>"$RUNNER_TEMP/view.log")" || { grep -q E404 "$RUNNER_TEMP/view.log" || exit 1; CURRENT=''; }
+          if [ "$CURRENT" = "$EXPECTED" ]; then exit 0; fi
+          test -z "$CURRENT"
+          npm publish ./verified.tgz --ignore-scripts --access public --provenance --registry "$REGISTRY"
+          for delay in 0 3 6 12; do
+            sleep "$delay"
+            if [ "$(npm view "$PACKAGE" dist.integrity --registry "$REGISTRY" --prefer-online 2>/dev/null || true)" = "$EXPECTED" ]; then
+              echo "Verified $PACKAGE integrity" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+          done
+          exit 1
