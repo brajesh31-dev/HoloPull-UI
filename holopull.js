@@ -16,7 +16,7 @@
 
 import { normalizeMechanicalValue } from './engine/mechanical-model.js';
 import { normalizeTheme, normalizeLevel } from './engine/control-utils.js';
-import { normalizeStars, normalizePower, normalizeWake } from './engine/interaction.js';
+import { normalizeStars, normalizePower, normalizeWake, boundedNumber } from './engine/interaction.js';
 
 let defaultBaseUrl = new URL('.', import.meta.url).href;
 
@@ -179,8 +179,13 @@ export class HoloPullElement extends HTMLElement {
     if (this._state === state && this._reason === reason) return;
     this._state = state;
     this._reason = reason;
+    const hadFrameFocus = this.shadowRoot.activeElement === this._iframe;
     this._fallback.hidden = state !== 'error';
+    if (state === 'error') {
+      this._fallback.querySelector('[role=status]').textContent = reason === 'webgl-unavailable' ? 'Demo unavailable. WebGL 2 support is required.' : reason === 'invalid-scene-base' ? 'Demo unavailable. The scene address is invalid.' : 'Demo unavailable. Try again.';
+    }
     this._iframe.hidden = state === 'error';
+    if (state === 'error' && hadFrameFocus) this._fallback.querySelector('button').focus();
     this.setAttribute('aria-busy', state === 'loading' ? 'true' : 'false');
     this.dispatchEvent(new CustomEvent('holopull-state', {
       detail: { component: this._meta?.slug, state, reason }, bubbles: true, composed: true
@@ -416,6 +421,11 @@ export class HoloPullClawElement extends HoloPullElement {
   /** Shuffle the 5 claw tray capsules with fresh random stickers */
   shuffle() {
     return this._command({ type: 'hp:shuffle' });
+  }
+
+  /** Select a zero-based tray slot using the same interaction as its button. */
+  selectSlot(slot = 0) {
+    return this._command({ type: 'hp:select-slot', slot: Math.round(boundedNumber(slot, 0, 0, 4)) }, 8000);
   }
 }
 

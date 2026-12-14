@@ -70,16 +70,17 @@
 <canvas id="gl" role="slider" aria-label="Spring Plunger power" aria-description="Arrow keys adjust power; Space or Enter launches. Preset buttons also launch." aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"></canvas>
 
 <div class="dock">
-  <button class="pill" id="statusPill" type="button" aria-live="polite">
+  <button class="pill" id="statusPill" type="button" aria-label="Hold to charge plunger">
     <span class="dot" id="dot"></span>
     <span id="statusText">PULL BACK TO CHARGE · RELEASE TO LAUNCH ★</span>
   </button>
+  <span id="plungerAnnouncement" role="status" aria-atomic="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></span>
   <div class="controls">
     <button class="chip primary" id="holdBtn" type="button">◎ Hold to Charge</button>
     <button class="chip" id="shot1Btn" type="button">Soft Shot</button>
     <button class="chip" id="shot3Btn" type="button">Mid Shot</button>
     <button class="chip" id="shot5Btn" type="button">Max Launch!</button>
-    <button class="chip on" id="soundBtn" type="button" aria-pressed="true">🔊 Sound</button>
+    <button class="chip on" id="soundBtn" aria-label="Scene sound" type="button" aria-pressed="true">🔊 Sound</button>
   </div>
   <div class="hint" id="hintText">Drag the pink knob right to compress the spring · Release to rocket through the loop · Space to charge</div>
 </div>
@@ -89,7 +90,8 @@
 </script>
 <script type="module">
 import { bindWebGLContexts, createSceneRenderer, resizeSceneRenderer } from '../engine/webgl-lifecycle.js';
-import { announceSceneReady, onSceneExit, isParentCommand, normalizePower, createFrameScheduler, createResourceCache, exposePerformanceProbe } from '../engine/interaction.js';
+import { announceSceneReady, onSceneExit, isParentCommand, normalizePower, createFrameScheduler, createResourceCache, exposePerformanceProbe, createLatestTimer } from '../engine/interaction.js';
+import { describeSoundControl } from '../engine/audio-control.js';
 import * as THREE from 'three';
 import {
   INK_COL, LIGHT, holoTime, TIERS, toonMat, InkPipeline, starShape,
@@ -899,6 +901,7 @@ let flightU = 0;        // [0..1] along flightCurve
 let flightSpeed = 0;
 let stallPeakU = 0.48;
 let stallDir = 1;
+let breechReloadPending = false;
 let breechReloadT = 1;  // 0->1 spring drop-in when fresh ball reloads into breech!
 
 let cupBounce = 0, cupBounceVel = 0;
@@ -932,16 +935,20 @@ function pullToTier(p){
   return 1;
 }
 
+const pillTimer = createLatestTimer();
 function bumpPill(){
   statusPill.classList.remove('bump');
   void statusPill.offsetWidth;
   statusPill.classList.add('bump');
-  setTimeout(() => statusPill.classList.remove('bump'), 260);
+  pillTimer.schedule(() => statusPill.classList.remove('bump'), 260);
 }
 
 function updateUI(){
   const pct = Math.round(pull * 100);
   canvas.setAttribute('aria-valuenow', String(pct));
+  const announcement = document.getElementById('plungerAnnouncement');
+  const message = phase === 'pulling' ? 'Charging ' + Math.floor(pct / 25) * 25 + ' percent' : phase === 'launching' ? 'Launching' : phase === 'stalling' ? 'Weak launch, returning to breech' : phase === 'anticipate' ? 'Revealing prize' : prize.active ? 'Prize: ' + (prize.cfg?.name || 'revealed') : 'Ready to charge';
+  if (announcement.textContent !== message) announcement.textContent = message;
   const tier = loadedTier;
   const T = TIERS[tier];
 
@@ -1046,6 +1053,7 @@ async function triggerPopInCup(tier, prePickedCfg = null){
   cupCap.g.rotation.set(0, 0, 0);
   styleSplitCapsule(cupCap, tier, { splitPids: true });
   phase = 'ready';
+  breechReloadPending = true;
 
   const T = TIERS[tier];
   popAnchor.getWorldPosition(_wp);
@@ -1093,6 +1101,7 @@ async function triggerPopInCup(tier, prePickedCfg = null){
     flightCap.g.position.copy(BREECH_C);
     flightCap.g.rotation.set(0, 0, 0);
     breechReloadT = 0;
+    breechReloadPending = false;
     PlungerSound.reload();
   }, 460));
 }
@@ -1186,7 +1195,7 @@ canvas.addEventListener('pointerdown', e => {
     bumpPill();
     return;
   }
-  if (phase !== 'ready') return;
+  if (phase !== 'ready' || breechReloadPending) return;
   draggingKnob = true; knobPointer = e.pointerId;
   phase = 'pulling';
   phaseT = 0;
@@ -1233,7 +1242,7 @@ canvas.addEventListener('lostpointercapture', releaseDrag);
 
 // Hold-to-Charge button & Space key
 function beginAutoCharge(e){
-  if (phase !== 'ready' || (e?.type === 'pointerdown' && (e.button !== 0 || !e.isPrimary))) return;
+  if (phase !== 'ready' || breechReloadPending || (e?.type === 'pointerdown' && (e.button !== 0 || !e.isPrimary))) return;
   PlungerSound.unlock();
   autoCharging = true;
   phase = 'pulling';
@@ -1257,7 +1266,7 @@ statusPill.addEventListener('pointerdown', beginAutoCharge);
 // Quick preset launch chips (animate a rapid realistic pull-back then release!)
 let scriptedTarget = null;
 function quickShot(targetPower){
-  if (phase !== 'ready') return;
+  if (phase !== 'ready' || breechReloadPending) return;
   PlungerSound.unlock();
   scriptedTarget = targetPower;
   phase = 'pulling';
@@ -1278,7 +1287,7 @@ function toggleSound(){
 soundBtn.addEventListener('click', toggleSound);
 
 canvas.addEventListener('keydown', e => {
-  if (['ArrowLeft','ArrowDown','ArrowRight','ArrowUp','Home','End'].includes(e.key) && (phase === 'ready' || phase === 'pulling') && !autoCharging && scriptedTarget === null) {
+  if (['ArrowLeft','ArrowDown','ArrowRight','ArrowUp','Home','End'].includes(e.key) && (phase === 'ready' || phase === 'pulling') && !breechReloadPending && !autoCharging && scriptedTarget === null) {
     e.preventDefault(); phase = 'pulling';
     setPullValue(e.key === 'Home' ? 0 : e.key === 'End' ? 1 : pull + (['ArrowRight','ArrowUp'].includes(e.key) ? .05 : -.05), {withAudio:false});
   } else if ((e.key === ' ' || e.key === 'Enter') && !e.repeat){ e.preventDefault(); if (phase === 'pulling' && !autoCharging && scriptedTarget === null) launchFromPull(); else beginAutoCharge(); }
@@ -1310,12 +1319,13 @@ const contextLifecycle = bindWebGLContexts([canvas], scheduleFrame, {
   onRestore: () => { ink.invalidate(); }
 });
 const isCanvasActive = watchCanvasActive(canvas, () => scheduleFrame());
+const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
 function frame(now){
   if (!isCanvasActive()) return;
   const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
   last = now;
   if (dt > 0.001) fpsSmooth += (1 / dt - fpsSmooth) * 0.1;
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reducedMotion = motionPreference.matches;
   tClock += dt;
   phaseT += dt;
   holoTime.value += dt;
@@ -1368,12 +1378,12 @@ function frame(now){
 
   // Update semicircular pressure gauge needle (-74° -> +74° + overcharge tremble!)
   const gaugeT = phase === 'pulling' ? pullVisual : Math.max(0, pullVisual * 0.7);
-  const jitter = (phase === 'pulling' && pull >= 0.90 && !window.__freeze) ? Math.sin(tClock * 68) * 0.065 : 0;
+  const jitter = (phase === 'pulling' && pull >= 0.90 && !window.__freeze && !reducedMotion) ? Math.sin(tClock * 68) * 0.065 : 0;
   needlePivot.rotation.z = (0.5 - gaugeT) * 2.58 + jitter;
 
   // Hover levitation + smooth alive left-to-right 3D turntable pivot (±11°!) + recoil on pure white
   const bob = (window.__freeze || reducedMotion) ? 0 : Math.sin(tClock * 1.75);
-  const chargeJitter = (phase === 'pulling' && pull > 0.55 && !window.__freeze) ? (pull - 0.55) * 0.045 : 0;
+  const chargeJitter = (phase === 'pulling' && pull > 0.55 && !window.__freeze && !reducedMotion) ? (pull - 0.55) * 0.045 : 0;
   const rx = (Math.random() - 0.5) * (shake + chargeJitter);
   const ry = (Math.random() - 0.5) * (shake + chargeJitter);
   root.position.set(barrelRecoil * 0.06 + rx, 0.02 + bob * 0.075 + ry, 0);
@@ -1521,7 +1531,8 @@ function frame(now){
         const easeRamp = ramp * ramp * (3 - 2 * ramp);
         const tgtSpin = prize.hovered ? 2.15 : (1.05 * easeRamp);
         prize.spinVel += (tgtSpin - prize.spinVel) * Math.min(1, dt * 8.5);
-        prize.spinAngle += dt * prize.spinVel;
+        if (reducedMotion) prize.spinVel = 0;
+        else prize.spinAngle += dt * prize.spinVel;
       }
       prize.rec.setAngle(prize.spinAngle);
       const s = Math.max(0.01, prize.toyPop) * (1 + prize.bounce * 0.22 + (prize.hovered ? 0.08 : 0));
@@ -1529,7 +1540,7 @@ function frame(now){
       prize.rec.mesh.scale.setScalar(s);
       prize.rec.mesh.position.set(_wp.x, _wp.y + (prize.cfg?.yOff || 0.45) * s + 0.14 + waveBob + prize.bounce * 0.26, _wp.z + 0.36);
 
-      if (!window.__freeze && Math.random() < dt * 3.8){
+      if (!window.__freeze && !reducedMotion && Math.random() < dt * 3.8){
         const T = TIERS[prize.tier];
         fx.burst(fx.kira, 1, { origin: [_wp.x + (Math.random() - 0.5) * 1.1, _wp.y + 0.4 + Math.random() * 0.9, 0.85], speed: 0.9, colors: T.fx, up: 0.8, life: 0.85, size: 0.65, ringR: 0 });
       }
@@ -1588,6 +1599,7 @@ window.__getCupScreen = () => {
 };
 window.__state = () => ({
   ready: window.__ready,
+  breechReloadPending,
   phase,
   pull: Number(pull.toFixed(2)),
   tier: currentTier,
@@ -1600,7 +1612,7 @@ window.__state = () => ({
 
 window.addEventListener('message', e => {
   if (!isParentCommand(e)) return;
-  if (e.data?.type === 'hp:launch'){
+  if (e.data?.type === 'hp:launch' && phase === 'ready' && !breechReloadPending){
     const pwr = normalizePower(e.data.power);
     launchFromPull(pwr);
   }
@@ -1609,6 +1621,7 @@ scheduleFrame();
 
 // Lifecycle boundary: initialized controls and permanent navigation cleanup.
 onSceneExit(() => {
+  pillTimer.clear();
   contextLifecycle.dispose();
   scheduleFrame.dispose();
   removeEventListener('resize', resize);
@@ -1620,6 +1633,11 @@ onSceneExit(() => {
   renderer.dispose();
 });
 exposePerformanceProbe(scheduleFrame, [renderer], window, contextLifecycle);
+// Opt-in visual QA: sample actual rendered root orientation, not a mock animation.
+if (window.__hpMeasure === true) window.__hpMotion = () => ({
+  reduced: motionPreference.matches, yaw: root.rotation.y, pitch: root.rotation.x
+});
+describeSoundControl(soundBtn);
 announceSceneReady('plunger');
 </script>
 <script src="../site/detail.js"></script></body>

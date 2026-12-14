@@ -48,7 +48,7 @@
 <body>
 <canvas id="gl" role="switch" aria-checked="false" aria-label="Capsule Toggle" tabindex="0"></canvas>
 <div class="dock">
-  <button class="pill" id="statusPill" type="button" aria-pressed="false">
+  <button class="pill" id="statusPill" type="button" aria-label="Capsule Toggle" aria-pressed="false">
     <span class="dot" id="dot"></span>
     <span id="statusText">OFF · Tap or drag capsule</span>
   </button>
@@ -435,6 +435,10 @@ onSceneExit(() => {
   renderer.dispose();
 });
 exposePerformanceProbe(scheduleFrame, [renderer], window, contextLifecycle);
+// Opt-in visual QA: sample actual rendered root orientation, not a mock animation.
+if (window.__hpMeasure === true) window.__hpMotion = () => ({
+  reduced: reduce.matches, yaw: root.rotation.y, pitch: root.rotation.x
+});
 announceSceneReady('toggle');
 </script>
 <script src="../site/detail.js"></script></body>

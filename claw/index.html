@@ -213,14 +213,15 @@
     <button class="btn" data-slot="3"><span class="btn-swatch"></span><span class="btn-lbl"></span></button>
     <button class="btn" data-slot="4"><span class="btn-swatch"></span><span class="btn-lbl"></span></button>
     <button class="btn" id="shuffleBtn" type="button" title="Restock 5 random balls">↻ Shuffle</button>
-    <button class="btn sound-on" id="soundBtn" aria-pressed="true">🔊 Sound</button>
+    <button class="btn sound-on" id="soundBtn" aria-label="Scene sound" aria-pressed="true">🔊 Sound</button>
   </div>
   <div class="hint" id="hintText">Hover glides the 2-axis gantry · Click any capsule to drop &amp; grab · Arrows / Enter / Esc supported</div>
 </div>
 
 <script type="module">
 import { bindWebGLContexts, createSceneRenderer, resizeSceneRenderer } from '../engine/webgl-lifecycle.js';
-import { announceSceneReady, onSceneExit, isParentCommand, createFrameScheduler, createResourceCache, exposePerformanceProbe } from '../engine/interaction.js';
+import { announceSceneReady, onSceneExit, isParentCommand, createFrameScheduler, createResourceCache, exposePerformanceProbe, boundedNumber } from '../engine/interaction.js';
+import { describeSoundControl } from '../engine/audio-control.js';
 import * as THREE from 'three';
 import {
   INK_COL, holoTime, TIERS, toonMat, InkPipeline, FxStage,
@@ -237,7 +238,7 @@ const isTouchDevice = (
   || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
   || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) <= 1200)
 );
-const prefersReducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
 
 // Audio unlock starts the sample requests on the first gesture.
 
@@ -848,7 +849,7 @@ function updateTriggerUI({ bump = false } = {}){
 }
 
 function updateStatusUI(){
-  slotBtnEls.forEach((b, i) => b.classList.toggle('active', i === selectedSlot));
+  slotBtnEls.forEach((b, i) => { const selected = i === selectedSlot; b.classList.toggle('active', selected); b.setAttribute('aria-pressed', String(selected)); });
 
   if (phase === 'aiming' || phase === 'dropping' || phase === 'grabbing' || phase === 'lifting'){
     const opt = OPTIONS[activeSlot >= 0 ? activeSlot : targetSlot];
@@ -888,7 +889,9 @@ function updateStatusUI(){
   }
 }
 
+let prizeGeneration = 0;
 function hidePrizeMascot(){
+  prizeGeneration++;
   if (prize.rec) prize.rec.mesh.visible = false;
   prize.active = false;
   prize.slotIdx = -1;
@@ -938,7 +941,9 @@ function startGrabSequence(slotIdx){
 }
 
 function triggerMidAirPop(slotIdx){
+  const generation = ++prizeGeneration;
   const opt = OPTIONS[slotIdx];
+  const stickerId = opt.slug;
   const T = TIERS[opt.tier];
   const c = capsules[slotIdx];
 
@@ -984,7 +989,7 @@ function triggerMidAirPop(slotIdx){
   prize.rec = toyCache.get(opt.slug) || null;
   if (!prize.rec){
     loadToy(opt.slug, opt.size).then(rec => {
-      if (prize.active && prize.slotIdx === slotIdx) prize.rec = rec;
+      if (generation === prizeGeneration && prize.active && prize.slotIdx === slotIdx && OPTIONS[slotIdx].slug === stickerId) prize.rec = rec;
     }).catch(() => {});
   }
 
@@ -1124,6 +1129,7 @@ soundBtn.addEventListener('click', () => {
 });
 
 function shuffleClawTray(){
+  prizeGeneration++;
   unlockAudio();
   if (prize.rec) prize.rec.mesh.visible = false;
   prize.active = false; prize.slotIdx = -1; prize.toyPop = 0;
@@ -1221,11 +1227,12 @@ function frame(now){
 
   // 2. Gentle Elevated 3/4 Turntable Breathe + Pointer Parallax (Exact Concept A Iconic Angle + Live 3D Depth!)
   const baseYaw = 0.34; // +19.5° matching Concept A!
-  const breathYaw = (window.__freeze || prefersReducedMotion) ? 0 : Math.sin(tClock * 0.72) * 0.11;
-  const ptrYaw = (window.__freeze || prefersReducedMotion) ? 0 : ptrNdcX * 0.075;
+  const breathYaw = (window.__freeze || motionPreference.matches) ? 0 : Math.sin(tClock * 0.72) * 0.11;
+  const ptrYaw = (window.__freeze || motionPreference.matches) ? 0 : ptrNdcX * 0.075;
   const yaw = typeof window.__pivotOverride === 'number' ? window.__pivotOverride : (baseYaw + breathYaw + ptrYaw);
-  const bobY = (window.__freeze || prefersReducedMotion) ? 0 : Math.sin(tClock * 1.45) * 0.045;
+  const bobY = (window.__freeze || motionPreference.matches) ? 0 : Math.sin(tClock * 1.45) * 0.045;
 
+  if (motionPreference.matches) shake = 0;
   shake *= Math.exp(-14 * dt);
   const shX = (Math.random() - 0.5) * shake * 0.22;
   const shY = (Math.random() - 0.5) * shake * 0.22;
@@ -1390,7 +1397,7 @@ function frame(now){
       );
       c.cap.g.rotation.set(swayZ * 0.7, 0, -swayX * 0.7);
     } else if (isRevealed){
-      const floatBob = window.__freeze ? 0 : Math.sin(tClock * 2.5) * 0.05;
+      const floatBob = (window.__freeze || motionPreference.matches) ? 0 : Math.sin(tClock * 2.5) * 0.05;
       const targetX = c.opt.x * 0.28;
       const targetZ = c.opt.z * 0.20;
       const targetY = BRIDGE_TOP_Y - CLAW_LIFT_DROP - GRIP_OFFSET_Y - 0.14 + floatBob;
@@ -1449,7 +1456,8 @@ function frame(now){
       const easeRamp = ramp * ramp * (3 - 2 * ramp);
       const tgtSpin = prize.hovered ? 2.15 : (1.05 * easeRamp);
       prize.spinVel += (tgtSpin - prize.spinVel) * Math.min(1, dt * 8.5);
-      prize.spinAngle += dt * prize.spinVel;
+      if (motionPreference.matches) prize.spinVel = 0;
+      else prize.spinAngle += dt * prize.spinVel;
     }
     prize.rec.mesh.visible = show && prize.toyPop > 0.03;
     if (prize.rec.mesh.visible){
@@ -1458,11 +1466,11 @@ function frame(now){
       c.cap.botPivot.getWorldPosition(_wp);
       prize.rec.setAngle(prize.spinAngle);
       const s = Math.max(0.01, prize.toyPop) * visScale * (1 + prize.bounce * 0.22 + (prize.hovered ? 0.08 : 0));
-      const waveBob = window.__freeze ? 0 : Math.sin(tClock * 3.1) * 0.04;
+      const waveBob = (window.__freeze || motionPreference.matches) ? 0 : Math.sin(tClock * 3.1) * 0.04;
       prize.rec.mesh.scale.setScalar(s);
       prize.rec.mesh.position.set(_wp.x, _wp.y + opt.yOff * s + 0.14 + waveBob + prize.bounce * 0.24, _wp.z + 0.45);
 
-      if (!window.__freeze && Math.random() < dt * 3.5){
+      if (!window.__freeze && !motionPreference.matches && Math.random() < dt * 3.5){
         const T = TIERS[opt.tier];
         fx.burst(fx.kira, 1, { origin: [_wp.x + (Math.random() - 0.5) * 1.1, _wp.y + 0.45 + Math.random() * 0.8, _wp.z + 0.6], speed: 0.9, colors: T.fx, up: 0.7, life: 0.82, size: 0.62, ringR: 0 });
       }
@@ -1550,11 +1558,13 @@ updateStatusUI();
 window.addEventListener('message', e => {
   if (!isParentCommand(e)) return;
   if (e.data?.type === 'hp:shuffle') shuffleClawTray();
+  else if (e.data?.type === 'hp:select-slot') startGrabSequence(Math.round(boundedNumber(e.data.slot, 0, 0, OPTIONS.length - 1)));
 });
 scheduleFrame();
 
 // Lifecycle boundary: initialized controls and permanent navigation cleanup.
 onSceneExit(() => {
+  prizeGeneration++;
   contextLifecycle.dispose();
   scheduleFrame.dispose();
   removeEventListener('resize', resize);
@@ -1565,6 +1575,11 @@ onSceneExit(() => {
   renderer.dispose();
 });
 exposePerformanceProbe(scheduleFrame, [renderer], window, contextLifecycle);
+// Opt-in visual QA: sample actual rendered root orientation, not a mock animation.
+if (window.__hpMeasure === true) window.__hpMotion = () => ({
+  reduced: motionPreference.matches, yaw: root.rotation.y, pitch: root.rotation.x
+});
+describeSoundControl(soundBtn);
 announceSceneReady('claw');
 </script>
 <script src="../site/detail.js"></script></body>

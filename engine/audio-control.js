@@ -2,9 +2,17 @@
 import { isParentCommand } from './interaction.js';
 let muted = typeof location !== 'undefined' && new URLSearchParams(location.search).get('hp-muted') === '1';
 const outputs = new Map();
+const soundControls = new Set();
+function refreshSoundDescriptions(){
+  for (const button of soundControls) button.setAttribute('aria-description', muted ? 'Sound is muted by the embedding page. This button controls local sound preference.' : 'Enable or disable sound in this scene.');
+}
+export function describeSoundControl(button){
+  soundControls.add(button); refreshSoundDescriptions();
+}
 export function isMuted(){ return muted; }
 export function setMuted(value){
   muted = value === true;
+  refreshSoundDescriptions();
   for (const [ctx, node] of outputs) {
     if (ctx.state === 'closed') { outputs.delete(ctx); continue; }
     node.gain.value = muted ? 0 : 1;
@@ -24,7 +32,7 @@ if (typeof window !== 'undefined'){
     if (isParentCommand(e) && e.data.type === 'hp:mute' && typeof e.data.muted === 'boolean') setMuted(e.data.muted);
   });
   window.addEventListener('pagehide', e => {
-    if (!e.persisted) releaseLiveAudio();
+    if (!e.persisted) { soundControls.clear(); releaseLiveAudio(); }
   });
 }
 

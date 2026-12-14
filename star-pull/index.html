@@ -105,9 +105,9 @@
     <div class="mstage">
       <canvas id="mc" class="mcanvas" aria-hidden="true"></canvas>
     </div>
-    <p class="sr" id="sub">Loading toys…</p>
+    <p class="sr" id="sub" role="status" aria-atomic="true">Loading toys…</p>
     <p id="pull-error" role="status" hidden>Sticker could not load. Try another pull.</p>
-    <div class="stars sr locked" id="stars" role="group" aria-label="How'd we do? Rate your order"></div>
+    <div class="stars sr locked" id="stars" role="group" aria-busy="true" aria-label="How'd we do? Rate your order"></div>
   </section>
   <div class="coll-dock">
     <div class="coll-pill" id="collPill" aria-live="polite">0 / 50 collected</div>
@@ -138,7 +138,7 @@ import { announceSceneReady, onSceneExit, isParentCommand, normalizeStars, norma
 import * as THREE from 'three';
 import { STICKER_CATALOG, loadHoloSticker, emitComponentEvent, holoTime as stickerHoloTime } from '../engine/holopull-engine.js';
 
-const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
 const IS_GRID = new URLSearchParams(location.search).get('grid') === '1';
 if (IS_GRID) document.documentElement.classList.add('grid-mode');
 const $ = id => document.getElementById(id);
@@ -165,12 +165,18 @@ for (let i = 1; i <= 5; i++) {
   b.textContent = i + '★'; b.className = 'star'; b.dataset.n = i; b.setAttribute('aria-label', `Rate ${i} star${i>1?'s':''}`);
   b.addEventListener('mouseenter', () => !busy && paint(i));
   b.addEventListener('mouseleave', () => !busy && paint(0));
-  b.addEventListener('click', () => pull(i, b));
+  b.addEventListener('click', () => { if (b.getAttribute('aria-disabled') !== 'true') pull(i, b); });
   b.addEventListener('focus', () => !busy && paint(i));
   b.addEventListener('blur', () => !busy && paint(0));
   starsEl.append(b);
 }
 const starBtns = [...starsEl.children];
+function setStarsLocked(locked){
+  starsEl.classList.toggle('locked', locked);
+  starsEl.setAttribute('aria-busy', String(locked));
+  starBtns.forEach(button => button.setAttribute('aria-disabled', String(locked)));
+}
+setStarsLocked(true);
 function paint(n){ starBtns.forEach((b,k)=>b.classList.toggle('on', k < n)); paint3d(n); }
 
 /* ---------------- shared toon MRT material + supersampled clean ink pipeline ---------------- */
@@ -2162,7 +2168,7 @@ let rattle = 0, thunk = 0, mT = 0;
 function pressStar(n){ starMeshes[n-1].userData.press = 1; rattle = 1; thunk = 1; mechBoost = 1; }
 function stepMachine(dt){
   mT += dt;
-  if (!window.__freeze){
+  if (!window.__freeze && !motionPreference.matches){
     const targetY = busy ? 0.08 : BASE_YAW + Math.sin(mT*0.50)*0.16 + tiltX*0.24;
     const targetX = busy ? 0 : tiltY*0.05;
     machine.rotation.y += (targetY - machine.rotation.y) * Math.min(1, dt*(busy ? 7 : 2.5));
@@ -2173,6 +2179,7 @@ function stepMachine(dt){
     floorShadow.scale.setScalar(1.0 - bob * 0.09);
     floorShadowMat.uniforms.uOp.value = 0.26 - bob * 0.055;
   } else {
+    if (motionPreference.matches && !window.__freeze){ machine.rotation.y = busy ? 0.08 : BASE_YAW; machine.rotation.x = 0; }
     machine.position.y = 0.16;
     machine.rotation.z = 0;
     floorShadow.scale.setScalar(1.0);
@@ -3062,13 +3069,13 @@ async function pull(starN, btn, forcedToyId = null){
   const T = TIERS[n];
   // Resolve the sticker before entering the opening choreography: a failed asset
   // can now leave the machine untouched and retry the cache on the next pull.
-  starsEl.classList.add('locked');
+  setStarsLocked(true);
   let loadedToy;
   try {
     loadedToy = await ensureToyLoaded(toy);
   } catch {
     if (!sceneExited) {
-      starsEl.classList.remove('locked');
+      setStarsLocked(false);
       $('pull-error').hidden = false;
       paint(0);
       btn?.focus({preventScroll:true});
@@ -3083,7 +3090,7 @@ async function pull(starN, btn, forcedToyId = null){
   pressStar(starN);
   styleCapsule(T); camera.position.copy(camBase); capsule.rotation.set(0, 0, 0);
 
-  if (RM){
+  if (motionPreference.matches){
     await wait(200);
     app.classList.add('recede'); dim.style.backgroundColor = T.dimCol; dim.style.opacity = T.dim;
     capsule.visible = true; capsule.position.set(0,0,0); capsule.scale.setScalar(CAPS);
@@ -3385,7 +3392,7 @@ async function reveal(toy, p){
   const T = TIERS[n];
   const initRot = p.userData.isTurntable ? -0.18 : -0.6;
   p.visible = true; p.position.set(0, PRIZE_Y, 0); p.rotation.set(0, initRot, 0);
-  if (RM){
+  if (motionPreference.matches){
     p.scale.setScalar(1); doFlash(0.15, 300);
   } else if (n === 1){
     p.scale.setScalar(1); p.position.y = 4;
@@ -3421,13 +3428,13 @@ $('again').addEventListener('click', async () => {
   result.inert = true; result.classList.remove('show'); canvas.classList.remove('live');
   const p = currentObj, u = rays.material.uniforms, a0 = u.a.value;
   const su = speedLines.material.uniforms, sa0 = su.a.value;
-  await tween(RM ? 150 : 380, e => { p.scale.setScalar(1 - e); u.a.value = a0*(1-e); su.a.value = sa0*(1-e); }, easeInCubic);
+  await tween(motionPreference.matches ? 150 : 380, e => { p.scale.setScalar(1 - e); u.a.value = a0*(1-e); su.a.value = sa0*(1-e); }, easeInCubic);
   p.visible = false;
   if (p.userData.tt) p.userData.tt.quad.visible = false;
   glow.material.opacity = 0; crackBeam.material.uniforms.a.value = 0; impactMesh.material.uniforms.a.value = 0;
   dim.style.opacity = 0; app.classList.remove('recede');
   if (lastRevealWasNew) { collectionUpdateTimer.schedule(() => updateCollPill(true), 220); lastRevealWasNew = false; }
-  hoverN = 0; paint(0); starsEl.classList.remove('locked');
+  hoverN = 0; paint(0); setStarsLocked(false);
   starBtns[(lastStar || 1) - 1].focus({preventScroll:true});
   busy = false;
 });
@@ -3558,7 +3565,7 @@ function frame(now){
   crackBeam.material.uniforms.t.value = holoTime.value;
 
   const p = currentObj;
-  if (p && p.visible && !busy && !dragging && !window.__freeze){
+  if (p && p.visible && !busy && !dragging && !window.__freeze && !motionPreference.matches){
     bobT += realDt;
     if (p.userData.isSticker){
       if (Math.abs(spinVel) > 0.25){
@@ -3579,6 +3586,7 @@ function frame(now){
     }
     p.position.y = PRIZE_Y + Math.sin(bobT*2)*0.05;
   }
+  if (motionPreference.matches) shake = punch = 0;
   shake *= Math.pow(0.0008, realDt); punch *= Math.pow(0.002, realDt);
   camera.position.set(camBase.x + (Math.random()-.5)*shake, camBase.y + (Math.random()-.5)*shake, camBase.z - punch);
   if (!window.__norender){
@@ -3642,7 +3650,7 @@ probeAvailableToys().then(async () => {
   if (!window.__norender) warmupMainGpu();
   updateCollPill(false);
   $('sub').textContent = `Tap a star to pull from its rarity pool (${availableIds.size} toys)`;
-  if (!busy) starsEl.classList.remove('locked');
+  if (!busy) setStarsLocked(false);
   window.__ready = availableIds.size;
 });
 
@@ -3792,6 +3800,10 @@ onSceneExit(() => {
   mRenderer.dispose();
 });
 exposePerformanceProbe(scheduleFrame, [renderer, mRenderer], window, contextLifecycle);
+// Opt-in visual QA: sample actual rendered root orientation, not a mock animation.
+if (window.__hpMeasure === true) window.__hpMotion = () => ({
+  reduced: motionPreference.matches, yaw: machine.rotation.y, pitch: machine.rotation.x
+});
 announceSceneReady('star-pull');
 </script>
 <script src="../site/detail.js"></script></body>

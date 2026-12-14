@@ -23,6 +23,7 @@ const descriptions = {
 };
 const cards = [];
 const mute = $('#masterMute');
+mute.setAttribute('aria-label','Mute all scenes');
 mute.onclick = () => {
   const muted = mute.getAttribute('aria-pressed') !== 'true';
   mute.setAttribute('aria-pressed', String(muted));
@@ -61,6 +62,11 @@ for (const [tag, {slug,title,event}] of Object.entries(HOLOPULL_COMPONENTS)) {
   const status = card.querySelector('.said');
   const stage = card.querySelector('.stage');
   const [copy, replay] = card.querySelectorAll('button');
+  copy.setAttribute('aria-label','Copy HTML for '+title);
+  replay.setAttribute('aria-label','Replay '+title);
+  const links=card.querySelectorAll('.acts a');
+  links[0].setAttribute('aria-label','Open demo: '+title);
+  links[1].setAttribute('aria-label','Stage: '+title);
   copy.onclick = async () => {
     const html = `<${tag}></${tag}>`;
     try {
@@ -88,6 +94,7 @@ function filter() {
     card.hidden = !(text.includes(search.value.trim().toLowerCase()) &&
       (category.value === 'all' || group === category.value) &&
       (selected === 'all' || selected === collection));
+    if (card.hidden && card.contains(document.activeElement)) search.focus();
     if (!card.hidden) count++;
   }
   for (const id of ['v1','v2']) $('#'+id).hidden = !$('#'+id+' .card:not([hidden])');

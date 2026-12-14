@@ -4,7 +4,7 @@ Target: HoloPull-UI only. Initial baseline: 14 browser components (six WebGL sce
 
 ## Sequential acceptance policy
 
-Complete the current phase and resolve all applicable failures before beginning the next phase. Record exact commit, commands, CI outcomes and limitations. Pending checks are not passes. A verified milestone is not a guarantee of exhaustive correctness. Preserve the package private guard, existing notices and disabled public deployment until distribution rights and release authorization are established. Do not use a push to main as permission to publish.
+Complete the current phase and resolve all applicable failures before beginning the next phase. Record exact commit, commands, CI outcomes and limitations. Pending checks are not passes. A verified milestone is not a guarantee of exhaustive correctness. Preserve the package private guard and applicable notices. Pages showcase publication is separately authorized below and must use the explicit deployment workflow condition; an ordinary push to main is not permission to publish.
 
 | Phase | Work and exit gate |
 | --- | --- |
@@ -194,7 +194,16 @@ Phase C's scoped implementation and regression gates are complete. Full visual c
 
 ## Phase D — shared WebGL engine
 
-Status: implementation committed only after source review; exact-commit CI acceptance pending.
+Status: accepted on engineering commit [6ed082f](https://github.com/brajesh31-dev/HoloPull-UI/commit/6ed082f19119a47adf2eb550e6b58a90b812f7bc965eb1b79e5f2f1dad123f02). All four exact-commit workflows passed.
+
+| Gate | Evidence |
+| --- | --- |
+| [Source regression](https://github.com/brajesh31-dev/HoloPull-UI/actions/runs/49177444237) | 31/31 unit tests, source and asset audit, build and dependency checks passed. |
+| [Component verification](https://github.com/brajesh31-dev/HoloPull-UI/actions/runs/49177444226) | Protocol and real component jobs passed across all 14 components. |
+| [Engine lifecycle](https://github.com/brajesh31-dev/HoloPull-UI/actions/runs/49177444259) | Synthetic WebGL2 loss/restoration; stable shader pixel output before and after resize; two recovery cycles for each of seven contexts in six real scenes; scheduler pause, restoration, draw submission and disposal gates; explicit unsupported-WebGL wrapper and standalone fallback passed. |
+| [Pages build](https://github.com/brajesh31-dev/HoloPull-UI/actions/runs/49177444284) | Static build passed; public deployment intentionally skipped. |
+
+Engine recovery test corrections replaced the final-pass draw counter with actual nonempty WebGL draw submissions, and activated both Star Pull rendering surfaces with existing deterministic scene controls. Both contexts had to submit new draws after restoration; no recovery gate was removed. The shared synthetic shader produced 2,104 occupied pixels in both initial draws and 1,932 after resizing, with an unchanged center RGBA of [255,82,104,255]. All six scenes reported scheduler disposal. The tests use local pinned Three.js and software-rendered Chromium, not a physical-GPU benchmark or a cross-browser visual-fidelity certification. These wider gates remain assigned to subsequent phases. No source assets, release guards, or licenses were changed by this documentation-only acceptance. Phase E is next and has not begun.
 
 - Bound drawing buffers to the existing preferred DPR, 4096-pixel maximum dimension, 8,388,608-pixel area and device texture/renderbuffer/viewport limits. Avoid unchanged drawing-buffer reallocations. Both ink implementations retain their existing supersampling settings and honor hardware dimension limits.
 - Consume scheduler callbacks once, expose opt-in pause/context/size diagnostics, remove resize listeners on permanent scene exit, and explicitly invalidate shared dirty-region history on context restoration. Preserve the existing full-clear Star Pull pipeline.
@@ -202,10 +211,64 @@ Status: implementation committed only after source review; exact-commit CI accep
 - Add pure sizing and scheduler fixtures plus actual Chromium context loss/restoration for the six production scenes (seven contexts), repeated recovery, shader output on synthetic geometry, and forced unsupported-device fallback. Serve pinned Three.js locally and block unrelated requests. Verify existing component and source regressions too.
 - Preserve scene timing, art, palette, and motion presets on supported hardware; a very large viewport can render below its nominal DPR to bound resources. No public deployment or package publication. Phase E must not begin before exact-commit tests pass; physical-device, full motion and cross-browser validation are later phases.
 
+## Phase E — component functionality
+
+Status: accepted on engineering commit [a57b715](https://github.com/brajesh31-dev/HoloPull-UI/commit/a57b715e60583b591043d806b382fb3d014b8620c2bfdf5dc289d4e5f300a53e). All four exact-commit workflows passed. Phase D's final acceptance commit e442345 passed all four workflows before this work began.
+
+| Gate | Evidence |
+| --- | --- |
+| [Source regression](https://github.com/brajesh31-dev/HoloPull-UI/actions/runs/49178329230) | Source, unit, asset, build and dependency regression checks passed. |
+| [Component verification](https://github.com/brajesh31-dev/HoloPull-UI/actions/runs/49178329237) | Both protocol and real Chromium jobs passed. All 14 real components passed; all 14 wrapper pairs passed independent-state and reconnect checks (six WebGL protocol doubles and eight real CSS controls). The real tests exercised Star Pull asset failure/retry and repeated pull, Toggle duplicate suppression, Dropzone synthetic local-file reveal/reset/repeat, Claw bounded selection/shuffle/reselection, Loader completion/replay, and Plunger weak-shot rollback, duplicate-launch suppression and successful replay. The gallery, six stage deep links, normal-motion piston and narrow viewport checks passed. |
+| [Engine lifecycle](https://github.com/brajesh31-dev/HoloPull-UI/actions/runs/49178329285) | Existing engine lifecycle and real-scene recovery regression workflow passed. |
+| [Static Pages build](https://github.com/brajesh31-dev/HoloPull-UI/actions/runs/49178329277) | Build passed; public deployment intentionally skipped. |
+
+Phase E's scoped component functionality gate is complete. The Claw stale-reveal guard is source-reviewed and exercised by ordinary shuffle/reselection; the suite does not force a delayed texture response at precisely that race boundary. Independent-instance checks for the six WebGL wrappers use protocol doubles, not simultaneous real GPU scenes. Existing catalog size remains 14; no unrelated components were added. Full normal-motion visual comparison, assistive technology, browser matrix and physical GPU testing remain later gates. This acceptance entry is documentation-only and has separate CI. Phase F has not begun.
+
+- Keep all 14 existing components and their original artwork and choreography. Expand functionality where useful rather than inventing unrelated components.
+- Add Claw selectSlot(slot), a bounded public selection command using the existing grab sequence, and protect a new selection from a delayed sticker load belonging to an old reveal or shuffle.
+- Prevent Plunger's programmatic launch command from interrupting charging, flight, anticipation or breech reload. Gate native charge entry during the brief reload interval too. Preserve weak-shot rollback and the existing launch timing.
+- Expand real component tests to verify successful semantic events and replay for Star Pull, Toggle, Dropzone, Claw, Loader and Plunger, including synthetic local-file selection, invalid input normalization, duplicate launch suppression, and reset/reconnect. Test all 14 wrapper classes in isolated pairs using protocol doubles for the six WebGL scenes and real CSS controls.
+- No new catalog entries in this pass: the existing 14 controls provide the scoped feature set, and any later expansion must have a distinct use case and match the original art/motion. No public distribution or release changes.
+- Scope limitations: multiple-instance protocol tests do not establish simultaneous GPU load across all WebGL scenes; full normal-motion comparison, assistive technology, cross-browser and physical GPU budgets remain later gates. Do not advance to Phase F until required tests pass.
+
+## Phase F — motion and artwork
+
+Status: accepted on engineering commit [250d86a](https://github.com/brajesh31-dev/HoloPull-UI/commit/250d86acc7f6c5d99d0c2c5a66bba65c300fc013ec21c6689f2a25ff019ea08d). All four exact-commit workflows passed.
+
+| Gate | Evidence |
+| --- | --- |
+| [Source regression](https://github.com/brajesh31-dev/HoloPull-UI/actions/runs/49179528472) | 31/31 unit tests, five rarity palettes matched, source/build and dependency audits passed; 135 tracked assets validated (50 WebP, 78 WAV, 2 PNG, 5 SVG), synthetic artwork smoke test passed. |
+| [Component verification](https://github.com/brajesh31-dev/HoloPull-UI/actions/runs/49179528429) | All three jobs passed: protocol, real reduced-motion and real normal-motion. All 14 components passed in both real modes. The motion job recorded six successful live preference/idle pose checks and 28 initial/completed PNG frame hashes at 420x660. Existing component completion, replay and lifecycle assertions remained enabled. |
+| [Engine lifecycle](https://github.com/brajesh31-dev/HoloPull-UI/actions/runs/49179528516) | Engine lifecycle regression and scene recovery passed. |
+| [Static Pages build](https://github.com/brajesh31-dev/HoloPull-UI/actions/runs/49179528499) | Build passed; public deployment intentionally skipped. |
+
+The Phase E-to-F comparison contains 11 changed source/test/documentation files, no changed media. Audio-trigger call-site comparison for Toggle, Dropzone, Claw, Loader and Plunger found 77 matching call sites; Star Pull's audio-related source lines were unchanged. This is source-level timing preservation evidence, not a measured audible synchronization test. The 28 captured frames are automated evidence of rendered capture and successful interactions; their hashes alone do not prove pixel-level visual fidelity. No manual visual or auditory certification was performed. The scoped automated Phase F gate is complete; wider cross-browser, physical-device and accessibility checks remain in subsequent phases. Some essential animations and holographic shader motion persist in reduced-motion mode. No publication or artwork replacement occurred. This documentation-only acceptance has its own CI. Phase G has not begun.
+
+- Preserve existing normal-motion choreography, shader palette, artwork files and audio samples. Compare all five duplicated Star Pull/shared rarity palettes in the source audit.
+- Apply live reduced-motion preferences to Star Pull, Dropzone and Claw instead of capturing startup values. Suppress selected decorative camera/idle/prize motion in these scenes and Loader/Plunger. Keep necessary mechanical action and completion events.
+- Own Loader and Plunger status-pill timers, cancel on scene exit, and avoid stale callbacks.
+- Add a normal-motion real Chromium matrix job for all 14 components, retaining both existing test jobs. Sample actual root pose across a live media preference change in six WebGL scenes, and capture initial/completed rendered PNG evidence for every component. Frame hashes and dimensions are logged; no artwork or screenshots are uploaded.
+- Existing asset decode, catalog parity, audio container validation, engine recovery and replay tests remain required. Automated capture evidence does not establish human-reviewed pixel fidelity, audio perception or physical-device coverage. No release or distribution changes.
+
+## Phase G — accessibility
+
+Status: implementation in progress; exact-commit verification required.
+
+- Expose Star Pull loading and busy state to assistive technology; ignore activation of locked rating controls. Preserve result and return focus behavior.
+- Use stable accessible names for scene sound and action buttons. Distinguish each scene's local sound preference from the host mute override without changing the audio engine. Expose Claw selected slot via pressed state, and separate Plunger progress announcements from its interactive charge button.
+- Name gallery actions by component; restore focus when filtering hides a focused card; expose specific fallback reasons and preserve focus when a focused iframe fails.
+- Extend actual browser tests for control names, keyboard sound toggles, focus outlines, master mute description and selected-state announcements. Keep existing keyboard, reduced-motion, replay and error handling coverage.
+- Scope: automated targeted accessibility checks do not certify WCAG conformance, color contrast of every rendered shader state, screen-reader behavior or physical assistive technology. Full contrast review and broader verification remain explicit work.
+- Pages builds remain enabled. See the subsequent Pages-only authorization and notice-preservation entry; this does not accept Phase G or authorize package release.
+
 ## Dependency policy
 
 Track GitHub Actions, the root npm manifest, tools/dependencies/package.json (Three.js), and the tools Python requirements. Dependabot configuration enables bounded daily update PRs, not automatic merges. Verify repository-level alert and security-update settings separately. Three.js is a browser runtime dependency even though the root manifest has no npm dependencies. Its import maps, audit manifest and version-drift checks must be synchronized for an upgrade. Test real rendering, not just syntax. Audit actual resolved dependency trees and browser/artwork tooling in isolated environments. Preserve exact pins and never expose secrets or weaken CI.
 
 ## Distribution constraints
 
-The current package version is 1.2.0 and private; the Pages deploy job is disabled. Neither a version in package.json nor a local build constitutes a public release. Review distribution rights and preserve all applicable third-party terms before any publication. Do not remove release safeguards to make a test pass. npm first publication and trusted publisher registration may require an authorized account action; do not advertise CDN or registry paths before verification.
+The current package version is 1.2.0 and private; Pages deployment is separately enabled only on explicit authorization. Neither a version in package.json nor a local build constitutes a public release. Review distribution rights and preserve all applicable third-party terms before any publication. Do not remove release safeguards to make a test pass. npm first publication and trusted publisher registration may require an authorized account action; do not advertise CDN or registry paths before verification.
+
+## Pages-only publication authorization
+
+The maintainer confirmed distribution rights and expressly requested GitHub Pages deployment on December 14, 2026. Stage the consolidated LICENSE with the showcase. Enable deployment only for an explicit authorized commit or manual dispatch, and require the foundation checks and staged-notice comparison before uploading. Existing media is unchanged. This is Pages-only permission; npm, GitHub Packages, and release publication remain outside this authorization. Phase G acceptance remains dependent on its own CI.

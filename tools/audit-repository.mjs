@@ -26,7 +26,14 @@ for (const entry of index) assert.match(entry,/^100(?:644|755) [0-9a-f]+ 0\t/,'U
 const json = p => JSON.parse(readFileSync(join(root,p),'utf8'));
 const registry = json('registry.json');
 const pkg = json('package.json');
-assert.equal(pkg.private,true,'Publication guard must remain active');
+assert.equal(pkg.private,true,'Package publication guard must remain active');
+assert.ok(pkg.files.includes('LICENSE'),'Distribution notice must be staged');
+assert.match(pkg.author, /^Brajesh Kumar \(/);
+const license = readFileSync(join(root,'LICENSE'),'utf8');
+for (const holder of ['Brajesh Kumar','Justin Fink (finktheartist)']) {
+  assert.ok(license.includes('Copyright (c) 2026 '+holder),'Missing copyright in LICENSE');
+}
+assert.equal(license.split('The above copyright notice and this permission notice shall be included').length,3);
 const temp = mkdtempSync(join(tmpdir(),'hp-audit-'));
 const digestGroups = new Map(), hosts = new Map(), versions = new Set();
 let js = 0, inline = 0, html = 0, refs = 0;
@@ -123,6 +130,21 @@ try {
   assert.ok(marker,'Engine sticker catalog not found');
   const embedded=[...marker[1].matchAll(/\{\s*id:\s*['"]([a-z0-9-]+)['"]\s*,\s*tier:\s*([1-5])\s*,/g)].map(m=>[m[1],Number(m[2])]);
   assert.deepEqual(embedded,catalog.map(x=>[x.id,x.tier]),'Embedded sticker ID/tier drift');
+  const starSource=readFileSync(join(root,'star-pull/index.html'),'utf8');
+  const fields=['tag','cap','capShade','tagBg','main','core','fx','smoke'];
+  function tierPalette(source){
+    const literal=source.match(/(?:export )?const TIERS\s*=\s*\[([\s\S]*?)\n\];/);
+    assert.ok(literal,'Tier palette not found');
+    const entries=[...literal[1].matchAll(/\{([^{}]+)\}/g)];
+    assert.equal(entries.length,5);
+    return entries.map(entry=>fields.map(key=>{
+      const m=entry[1].match(new RegExp("(?:^|[,\\s])"+key+"\\s*:\\s*(\\[[^\\]]*\\]|'[^']*')"));
+      assert.ok(m,'Missing palette field '+key);
+      return m[1].replace(/\s*,\s*/g,',');
+    }));
+  }
+  assert.deepEqual(tierPalette(starSource),tierPalette(engine),'Star Pull tier palette drift');
+  console.log('Five shared and Star Pull rarity palettes match.');
   for(const x of pkg.files){
     assert.ok(tracked.has(x)||files.some(p=>p.startsWith(x.endsWith('/')?x:x+'/')),'Missing package entry '+x);
     assert.ok(!/^(?:tests|tools|\.github)(?:\/|$)/.test(x),'Development files in package allowlist');

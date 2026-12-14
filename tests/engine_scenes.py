@@ -101,11 +101,34 @@ def check_scene(browser, slug):
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.on("console", lambda msg: errors.append(msg.text) if re.search(r"THREE.WebGLProgram: Shader Error|VALIDATE_STATUS false", msg.text) else None)
-        page.add_init_script("window.__hpMeasure=true")
+        # Three.js resets renderer.info.render.calls on each render() call.
+        # A final empty FX pass can report zero despite earlier successful draws.
+        # Count actual nonempty draw submissions per WebGL context instead.
+        page.add_init_script("""(() => {
+          window.__hpMeasure=true;
+          const counts=new WeakMap();
+          window.__hpDrawCount=gl=>counts.get(gl)||0;
+          for(const [name,countIndex,instanceIndex] of [
+            ['drawArrays',2,null],['drawElements',1,null],
+            ['drawArraysInstanced',2,3],['drawElementsInstanced',1,4]
+          ]){
+            const original=WebGL2RenderingContext.prototype[name];
+            WebGL2RenderingContext.prototype[name]=function(...args){
+              const result=original.apply(this,args);
+              if(args[countIndex]>0 && (instanceIndex===null||args[instanceIndex]>0) && !this.isContextLost())
+                counts.set(this,(counts.get(this)||0)+1);
+              return result;
+            };
+          }
+        })()""")
         page.goto(BASE + "/" + slug + "/index.html?hp-muted=1")
-        page.wait_for_function("window.__hpReadMetrics && __hpReadMetrics().scheduler.callbacks >= 3 && __hpReadMetrics().renderers.some(r=>r.frame>0)",timeout=60000)
+        page.wait_for_function("window.__ready && window.__hpReadMetrics && __hpReadMetrics().scheduler.callbacks >= 3 && __hpReadMetrics().renderers.some(r=>r.frame>0)",timeout=60000)
         if slug == "star-pull":
             page.wait_for_function("window.__ready > 0",timeout=60000)
+            # Star Pull intentionally skips the idle hero canvas, and freezes the
+            # machine behind the prize unless the tray capsule is visible.
+            # Use its existing deterministic scene controls to activate both.
+            page.evaluate("()=>{window.__showCapsule(3,false);window.__showTrayBall(3);}")
         result = page.evaluate("""async slug => {
           const read=()=>window.__hpReadMetrics();
           const initial=read();
@@ -118,22 +141,29 @@ def check_scene(browser, slug):
             if(!ext)throw Error('loss extension missing for '+r.canvasId);
             return {canvas,gl,ext};
           });
+          const draws=()=>contexts.map(({gl})=>window.__hpDrawCount(gl));
           const sleep=ms=>new Promise(r=>setTimeout(r,ms));
           const until=async predicate=>{
             const end=performance.now()+20000;
-            while(!predicate()){if(performance.now()>end)throw Error('frame or state timeout');await sleep(30);}
+            while(!predicate()){if(performance.now()>end)throw Error('frame or state timeout: '+JSON.stringify({metrics:read(),draws:draws()}));await sleep(30);}
           };
           const event=(canvas,name)=>new Promise((resolve,reject)=>{
             const timer=setTimeout(()=>reject(Error(name+' timeout')),20000);
             canvas.addEventListener(name,()=>{clearTimeout(timer);resolve();},{once:true});
           });
+          // Drain queued shader and draw work before simulating a device reset.
+          const settle=()=>contexts.forEach(({gl})=>gl.finish());
+          const started=draws();
+          await until(()=>draws().every((n,i)=>n>started[i]));
           for(let cycle=0;cycle<2;cycle++){
+            settle();
             for(const {canvas,ext} of contexts){
               const lost=event(canvas,'webglcontextlost');ext.loseContext();await lost;
             }
             const stopped=read().scheduler.callbacks;
+            const before=draws();
             await sleep(200);
-            if(read().context.lost!==expected||!read().scheduler.paused||read().scheduler.pending||read().scheduler.callbacks!==stopped)throw Error('scheduler ran during context loss');
+            if(read().context.lost!==expected||!read().scheduler.paused||read().scheduler.pending||read().scheduler.callbacks!==stopped||draws().some((n,i)=>n!==before[i]))throw Error('scheduler or GPU draws ran during context loss');
             for(let i=0;i<contexts.length;i++){
               const {canvas,gl,ext}=contexts[i];
               const restored=event(canvas,'webglcontextrestored');ext.restoreContext();await restored;
@@ -143,14 +173,15 @@ def check_scene(browser, slug):
                 if(!read().scheduler.paused||read().scheduler.callbacks!==stopped)throw Error('premature dual-context resume');
               }
             }
-            await until(()=>read().context.lost===0&&!read().scheduler.paused&&read().scheduler.callbacks>stopped+1&&read().renderers.some(r=>r.frame>0&&r.calls>0));
+            await until(()=>read().context.lost===0&&!read().scheduler.paused&&read().scheduler.callbacks>stopped+1&&draws().every((n,i)=>n>before[i]));
           }
-          const recovered=read();
+          settle();
+          const recovered=read(), recoveredDraws=draws();
           dispatchEvent(new PageTransitionEvent('pagehide',{persisted:false}));
           const stopped=read().scheduler.callbacks;
           await sleep(150);
-          if(!read().scheduler.disposed||read().scheduler.pending||read().scheduler.callbacks!==stopped||!read().context.disposed)throw Error('disposal failed');
-          return {contexts:expected,cycles:2,initial:initial.scheduler.callbacks,recovered:recovered.scheduler.callbacks,disposed:read().scheduler.disposed};
+          if(!read().scheduler.disposed||read().scheduler.pending||read().scheduler.callbacks!==stopped||!read().context.disposed||draws().some((n,i)=>n!==recoveredDraws[i]))throw Error('disposal failed');
+          return {contexts:expected,cycles:2,initial:initial.scheduler.callbacks,recovered:recovered.scheduler.callbacks,draws:recoveredDraws,disposed:read().scheduler.disposed};
         }""", slug)
         assert not errors, (slug, errors)
         print("Real scene context recovery:", slug, result, flush=True)
