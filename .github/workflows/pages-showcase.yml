@@ -51,7 +51,7 @@ jobs:
       - name: Verify distribution notices in staged output
         run: |
           cmp LICENSE _pages/LICENSE
-      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
         with:
           path: _pages
       - uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e
