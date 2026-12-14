@@ -71,9 +71,9 @@ setTimeout(()=>announceSceneReady(slug),120);
         else:
             route.continue_()
         return
-    prefix = "https://cdn.jsdelivr.net/npm/three@0.170.0/"
+    prefix = "https://cdn.jsdelivr.net/npm/three@0.187.0/"
     if REAL and url.startswith(prefix):
-        path = (THREE / urlsplit(url).path.split("/three@0.170.0/", 1)[1]).resolve()
+        path = (THREE / urlsplit(url).path.split("/three@0.187.0/", 1)[1]).resolve()
         if path.is_relative_to(THREE) and path.is_file():
             route.fulfill(status=200, content_type="text/javascript", path=str(path),
                           headers={"Access-Control-Allow-Origin": "*"})

@@ -105,7 +105,7 @@ try {
       }
     }
   }
-  assert.deepEqual([...versions],['0.170.0'],'Three.js import-map version drift');
+  assert.deepEqual([...versions],['0.187.0'],'Three.js import-map version drift');
   assert.equal(json('tools/dependencies/package.json').dependencies.three,[...versions][0]);
   // Diagnostic only: the existing public entry is browser-oriented. Record actual
   // Node import behavior without pretending a known compatibility gap has passed.

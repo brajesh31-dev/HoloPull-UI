@@ -12,7 +12,7 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 THREE = Path(os.environ["HP_THREE_DIR"]).resolve()
 SCENES = ["star-pull", "toggle", "dropzone", "claw", "loader", "plunger"]
-PREFIX = "https://cdn.jsdelivr.net/npm/three@0.170.0/"
+PREFIX = "https://cdn.jsdelivr.net/npm/three@0.187.0/"
 
 class Handler(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *_args):
@@ -29,7 +29,7 @@ def route_request(route):
         route.continue_()
         return
     if url.startswith(PREFIX):
-        path = (THREE / urlsplit(url).path.split("/three@0.170.0/", 1)[1]).resolve()
+        path = (THREE / urlsplit(url).path.split("/three@0.187.0/", 1)[1]).resolve()
         if path.is_relative_to(THREE) and path.is_file():
             route.fulfill(status=200, content_type="text/javascript", path=str(path),
                           headers={"Access-Control-Allow-Origin": "*"})
