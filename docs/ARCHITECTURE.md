@@ -6,6 +6,13 @@ The project includes fourteen component routes, the public wrapper, a shared Web
 
 The six WebGL scenes resolve Three.js through version-pinned import maps. The eight CSS controls do not require WebGL. Runtime assets remain local to the checkout; Google Fonts is an external optional typography resource. No application npm runtime dependency is declared in the root manifest, but this does not make the WebGL scenes dependency-free. The isolated audit manifest tracks the actual Three.js version (0.187.0). The optional artwork utility uses Pillow, NumPy and SciPy; its direct requirements are pinned separately. Do not treat an advisory scan as proof of security. A future Three.js upgrade requires shader, browser and motion regression evidence.
 
+## What happens when a component loads
+
+1. The host imports `holopull.js`, which registers the custom elements and maps each element to a scene route.
+2. The wrapper loads the selected page in a titled iframe. Use `whenReady()` before making calls that depend on the scene. The [component API](COMPONENT-API.md) documents methods and the `holopull-event` bridge; do not build integrations on scene-internal DOM.
+3. The scene chooses its rendering path. Native CSS controls avoid the WebGL dependency; 3D scenes use the shared [WebGL lifecycle](ENGINE.md). Assets resolve relative to their scene or package paths, so copy the full distribution hierarchy.
+4. `registry.json`, the generated API docs, the Custom Elements Manifest and TypeScript declarations describe public contracts. A component addition is incomplete until its registry entry, route, package allowlist, generated metadata and consumer verification agree.
+
 ## Duplicate and structure decisions
 
 Eight groups share identical content: the icon/favicon pair, five pop sample groups reused across four scene-local audio directories, and two shared rattle sample groups used by loader and plunger. The existing relative audio URLs and favicon paths are deliberate compatibility boundaries. Do not delete or consolidate these files without migration, runtime verification. The gallery redirect is a compatibility route, not dead content. Generated preview output, logs, caches and installed dependencies stay untracked. Development tools and tests remain outside the package allowlist.
@@ -16,7 +23,7 @@ Run npm run check:foundation and npm run build with Node 22 or newer. CI also sy
 
 ## Acceptance boundaries
 
-Static checks do not verify GPU output, WebGL recovery, accessible interaction, audio behavior, browser memory, external network availability or every code path. These are follow-up engineering phases, not implied by a successful build. The package remains private and the Pages deploy job requires manual dispatch and an approved commit.
+Static checks do not verify GPU output, WebGL recovery, accessible interaction, audio behavior, browser memory, external network availability or every code path. These are follow-up engineering phases, not implied by a successful build. The source manifest remains private. Main pushes can deploy the Pages preview; only a manual Pages run with the approved SHA stages versioned downloads. Stable GitHub and registry publication have separate gates.
 
 ## Engine lifecycle
 
