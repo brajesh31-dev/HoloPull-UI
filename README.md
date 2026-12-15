@@ -15,7 +15,16 @@
 
 **Latest stable: [v1.2.0](https://github.com/brajesh31-dev/HoloPull-UI/releases/tag/v1.2.0).** [Open the fourteen-control gallery](https://brajesh31-dev.github.io/HoloPull-UI/) or [download a verified archive](https://brajesh31-dev.github.io/HoloPull-UI/downloads/1.2.0/).
 
-[Quick start](#quick-start) · [Component catalog](#component-catalog) · [Architecture](#architecture) · [Distribution](#distribution) · [Development](#development-and-quality) · [Project resources](#project-resources)
+## 🧭 Contents
+
+1. [Overview and how to pick a scene](#overview)
+2. [Quick start with Orbit Dial](#quick-start)
+3. [Fourteen-component catalog](#component-catalog)
+4. [Architecture and asset layout](#architecture)
+5. [Distribution and release downloads](#distribution)
+6. [Development and verification](#development-and-quality)
+7. [Project resources](#project-resources)
+8. [License and maintainer](#license-and-maintainer)
 
 | Start with | What you get |
 | --- | --- |
@@ -66,7 +75,7 @@ Open http://127.0.0.1:8080/. Search or filter the gallery, open Stage to isolate
 </script>
 ```
 
-Serve the full asset tree over HTTP. See [installation](docs/INSTALLATION.md) and [integration](docs/INTEGRATION.md) for framework and deployment details.
+Serve the full asset tree over HTTP. See [installation](docs/INSTALLATION.md) and [integration](docs/INTEGRATION.md) for framework and deployment details. For a real settings screen, use the [host form integration guide](docs/HOST-STATE.md) to keep native form submission working even if the scene fails to load.
 
 ## Component catalog
 
@@ -93,7 +102,7 @@ See [API lifecycle](docs/COMPONENT-API.md), [generated API](docs/API.md), [TypeS
 
 ![HoloPull component lifecycle: mount, await readiness, interact, retire](assets/brand/lifecycle-panel.svg)
 
-The wrapper exposes custom elements and typed events; scene pages contain rendering and interaction logic. The shared engine manages WebGL lifecycle and interaction utilities. The gallery and stage are static browser entry points. Package assets must retain their relative layout.
+The wrapper exposes custom elements and typed events; scene pages contain rendering and interaction logic. The shared engine manages WebGL lifecycle and interaction utilities. The gallery and stage are static browser entry points. Package assets must retain their relative layout. The form or application that uses a scene owns persistent state; a successful command submission does not by itself commit a setting. See the [host-state flowchart](docs/HOST-STATE.md#decide-what-counts-as-a-value-change).
 
 | Directory | Purpose |
 | --- | --- |
