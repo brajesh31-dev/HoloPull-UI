@@ -25,7 +25,7 @@ jobs:
           node-version: 22
       - run: npm run build
 
-  # Main is a moving development preview; only approved manual runs expose candidate archives.
+  # Main is a moving preview; published bytes and approved candidates stay separate.
   deploy:
     if: ${{ github.repository == 'brajesh31-dev/HoloPull-UI' && github.ref == 'refs/heads/main' }}
     needs: build
@@ -47,12 +47,19 @@ jobs:
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d
       - run: npm run check:foundation
       - run: npm run build
+      - name: Restore immutable stable download links
+        run: node tools/stage-stable-downloads.mjs
       - name: Stage the approved versioned registry
         if: github.event_name == 'workflow_dispatch' && vars.RELEASE_APPROVED_SHA == github.sha
         run: |
-          python3 tools/package.py
-          mkdir _pages/downloads
-          cp -r "dist/$(node -p "require('./package.json').version")" _pages/downloads/
+          version="$(node -p "require('./package.json').version")"
+          if test -d "_pages/downloads/$version"; then
+            echo "Keeping immutable stable downloads for $version."
+          else
+            python3 tools/package.py
+            mkdir -p _pages/downloads
+            cp -r "dist/$version" _pages/downloads/
+          fi
       - name: Verify distribution notices in staged output
         run: |
           cmp LICENSE _pages/LICENSE
