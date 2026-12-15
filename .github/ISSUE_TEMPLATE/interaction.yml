@@ -1,0 +1,35 @@
+name: Scene interaction or accessibility issue
+description: Report a keyboard, touch, reduced-motion, readiness, or playback regression
+title: "Interaction: "
+body:
+  - type: input
+    id: scene
+    attributes:
+      label: Scene and page
+      description: Include the component name and whether you used the gallery, Stage, a standalone scene, or your own wrapper.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Smallest set of steps
+      description: Include the exact key, pointer, touch gesture, or public API command. If possible, link a minimal static example without private media.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected and observed behavior
+      description: Note what gets focus, what state or event is reported, and whether the component remains usable.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser and input environment
+      description: Include browser version, desktop/mobile, reduced-motion preference, and for WebGL scenes whether acceleration was available.
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: Do not attach personal media, session tokens, or unredacted private logs. Use the security reporting route for sensitive findings.
