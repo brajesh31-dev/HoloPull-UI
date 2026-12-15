@@ -17,6 +17,13 @@
 
 [Quick start](#quick-start) · [Component catalog](#component-catalog) · [Architecture](#architecture) · [Distribution](#distribution) · [Development](#development-and-quality) · [Project resources](#project-resources)
 
+| Start with | What you get |
+| --- | --- |
+| [Gallery](https://brajesh31-dev.github.io/HoloPull-UI/) | Fourteen scenes to compare without installing anything. |
+| [Custom-element demo](https://brajesh31-dev.github.io/HoloPull-UI/demo-elements.html) | The same scenes embedded behind the public browser wrapper. |
+| [Quick start](#quick-start) | A working example that waits for readiness, then reads a real control event. |
+| [Published bundle](https://github.com/brajesh31-dev/HoloPull-UI/releases/tag/v1.2.0) | Released assets and checksums; independent from the current source checkout. |
+
 ## Overview
 
 HoloPull UI provides fourteen browser-native custom elements: six WebGL scenes and eight CSS controls. The library combines mechanical interactions, animated feedback, a shared engine, sticker artwork and sound controls with a reusable custom-element API. The CSS controls do not require WebGL. The 3D scenes require WebGL 2 with floating-point rendering and load Three.js 0.187.0 through jsDelivr. Some scenes optionally request Google Fonts.
@@ -84,6 +91,8 @@ See [API lifecycle](docs/COMPONENT-API.md), [generated API](docs/API.md), [TypeS
 
 ## Architecture
 
+![HoloPull component lifecycle: mount, await readiness, interact, retire](assets/brand/lifecycle-panel.svg)
+
 The wrapper exposes custom elements and typed events; scene pages contain rendering and interaction logic. The shared engine manages WebGL lifecycle and interaction utilities. The gallery and stage are static browser entry points. Package assets must retain their relative layout.
 
 | Directory | Purpose |
@@ -122,6 +131,12 @@ npm run dist
 The project includes browser integration fixtures for vanilla JavaScript, React, Vue, Svelte, Angular and Lit; package-manager checks; accessibility and reduced-motion tests; WebGL lifecycle, performance and media safety tests. See [maintenance](docs/MAINTENANCE.md) for full commands and [roadmap](docs/ROADMAP.md) for verification scope. A passing local test does not guarantee every browser or physical device.
 
 ## Project resources
+
+| Need | Guide |
+| --- | --- |
+| How the interaction should read to a person | [Scene design](docs/SCENE-DESIGN.md) |
+| What to rely on in a consuming app | [Compatibility](docs/COMPATIBILITY.md) · [Accessibility](docs/ACCESSIBILITY.md) · [Privacy](docs/PRIVACY.md) |
+| How to prove a change | [Testing](docs/TESTING.md) · [Checklist coverage](docs/PROJECT-CHECKLIST.md) |
 
 [Architecture](docs/ARCHITECTURE.md) · [Engine](docs/ENGINE.md) · [Accessibility](docs/ACCESSIBILITY.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Support](SUPPORT.md)
 
