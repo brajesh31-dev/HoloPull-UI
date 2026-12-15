@@ -13,9 +13,32 @@ The six WebGL scenes resolve Three.js through version-pinned import maps. The ei
 3. The scene chooses its rendering path. Native CSS controls avoid the WebGL dependency; 3D scenes use the shared [WebGL lifecycle](ENGINE.md). Assets resolve relative to their scene or package paths, so copy the full distribution hierarchy.
 4. `registry.json`, the generated API docs, the Custom Elements Manifest and TypeScript declarations describe public contracts. A component addition is incomplete until its registry entry, route, package allowlist, generated metadata and consumer verification agree.
 
+## Scene state and host handoff
+
+```mermaid
+sequenceDiagram
+    participant Host as Host application
+    participant Wrapper as Custom element
+    participant Scene as Embedded scene
+    Host->>Wrapper: Mount and request readiness
+    Wrapper->>Scene: Start isolated frame session
+    alt Scene ready
+        Scene-->>Wrapper: Current session is ready
+        Wrapper-->>Host: whenReady resolves
+        Host->>Wrapper: Submit a semantic command
+        Wrapper->>Scene: Send to ready session
+        Scene-->>Host: Wrapper emits a matching semantic event
+    else Unable to load or initialize
+        Scene-->>Wrapper: Report failure
+        Wrapper-->>Host: Expose status and retry
+    end
+```
+
+Do not interpret command submission as completion. If you replace the element or reset the frame, wait for the new session. The host owns application state, while the scene owns rendering, audio and choreography. Use [the component API](COMPONENT-API.md) rather than querying across the frame boundary.
+
 ## Duplicate and structure decisions
 
-Eight groups share identical content: the icon/favicon pair, five pop sample groups reused across four scene-local audio directories, and two shared rattle sample groups used by loader and plunger. The existing relative audio URLs and favicon paths are deliberate compatibility boundaries. Do not delete or consolidate these files without migration, runtime verification. The gallery redirect is a compatibility route, not dead content. Generated preview output, logs, caches and installed dependencies stay untracked. Development tools and tests remain outside the package allowlist.
+Eight groups share identical content: the icon/favicon pair, five pop sample groups reused across four scene-local audio directories, and two shared rattle sample groups used by loader and plunger. The existing relative audio URLs and favicon paths are deliberate compatibility boundaries. Do not delete or consolidate these files without migration and runtime verification. The gallery redirect is a compatibility route, not dead content. Generated preview output, logs, caches and installed dependencies stay untracked. Development tools and tests remain outside the package allowlist.
 
 ## Repeatable checks
 
