@@ -1,0 +1,17 @@
+name: Documentation problem
+description: Report a wrong method, missing integration step or outdated distribution reference
+title: "Docs: "
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Document heading or URL
+    validations:
+      required: true
+  - type: textarea
+    id: issue
+    attributes:
+      label: What did the guide say, and what did you observe?
+      description: Include the checked version, renderer or framework if relevant. Do not attach private media.
+    validations:
+      required: true
