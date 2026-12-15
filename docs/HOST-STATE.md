@@ -54,7 +54,7 @@ Save this next to `holopull.js` and [serve it over HTTP](INSTALLATION.md). The r
   }
 
   input.addEventListener('input', syncToScene);
-  input.form.addEventListener('reset', () => queueMicrotask(syncToScene));
+  input.form.addEventListener('reset', () => setTimeout(syncToScene, 0));
   dial.addEventListener('holopull-state', ({ detail }) => updateSceneStatus(detail));
   dial.addEventListener('holopull-event', ({ detail }) => {
     if (detail.component !== 'orbit-dial' || detail.event !== 'change') return;
@@ -76,7 +76,7 @@ Read the final value with `new FormData(form).get('intensity')`. There is no imp
 
 1. Adjust the native range before the scene is ready, then confirm that Orbit Dial receives the latest value when ready.
 2. Change the dial in the scene, then read the form value. Check that both inputs agree without a repeated event loop.
-3. Call the form's `reset()` method and check both values return to 40. The microtask runs after the native reset.
+3. Call the form's `reset()` method and check both values return to 40. The timer runs after the native reset has applied the default value.
 4. In a test fixture, point the element at an invalid scene base. Confirm the status is announced and the native range remains usable by keyboard.
 5. Retry with a valid scene base and confirm no old command is replayed. The host sends only its current value.
 6. Check focus order, reduced motion, and the mobile layout separately. The fallback being usable does not prove every scene interaction is accessible.
