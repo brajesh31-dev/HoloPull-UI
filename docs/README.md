@@ -3,7 +3,7 @@
 | Task | Use this guide |
 | --- | --- |
 | Pick the right component or open a live scene | [Component catalog](../README.md#component-catalog) · [Live gallery](https://brajesh31-dev.github.io/HoloPull-UI/) |
-| Install or mount a component | [Installation](INSTALLATION.md) · [Integration](INTEGRATION.md) |
+| Install or mount a component | [Installation](INSTALLATION.md) · [Integration](INTEGRATION.md) · [Resilient settings form](HOST-STATE.md) |
 | Build against the actual component contract | [Generated API](API.md) · [Component lifecycle](COMPONENT-API.md) |
 | Understand the host, wrapper and scene | [Architecture](ARCHITECTURE.md) · [Engine lifecycle](ENGINE.md) · [Scene design](SCENE-DESIGN.md) |
 | Choose a fallback or validate how people use it | [Accessibility](ACCESSIBILITY.md) · [Compatibility](COMPATIBILITY.md) · [Privacy](PRIVACY.md) |
